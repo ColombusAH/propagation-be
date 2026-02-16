@@ -33,6 +33,7 @@ export const en = {
         tubs: 'Tubs',
         exitGate: 'Exit Gate',
         bathSetup: 'Bath Setup',
+        branches: 'Branches',
     },
 
     // Scan Page
@@ -278,6 +279,15 @@ export const en = {
         cameraPermission: 'Camera permission denied. Please allow camera access in your browser settings.',
         scanError: 'Scan Error',
         manualEntry: 'Manual Entry',
+    },
+
+    // Notifications
+    notifications: {
+        enable: '🔔 Enable Notifications',
+        enabling: 'Enabling...',
+        enabled: 'Notifications enabled successfully!',
+        failed: 'Failed to enable notifications. Please try again.',
+        permissionDenied: 'Notifications blocked. Please allow them in browser settings.',
     },
 };
 

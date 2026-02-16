@@ -179,6 +179,12 @@ export function Sidebar() {
             <MaterialIcon name="link" />
             {t('nav.tagLinking')}
           </NavItem>
+          {isAdmin && (
+            <NavItem to="/stores">
+              <MaterialIcon name="store" />
+              {t('nav.branches')}
+            </NavItem>
+          )}
         </Section>
       )}
 
@@ -196,6 +202,10 @@ export function Sidebar() {
           <NavItem to="/transactions">
             <MaterialIcon name="receipt_long" />
             {t('nav.transactions')}
+          </NavItem>
+          <NavItem to="/qr-generator">
+            <MaterialIcon name="qr_code" />
+            {t('nav.qrGenerator')}
           </NavItem>
         </Section>
       )}

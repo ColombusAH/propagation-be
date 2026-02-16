@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { pushService } from '../services/pushService';
 import { useToast } from '../hooks/useToast';
 import { useAuth } from '../contexts/AuthContext';
+import { useTranslation } from '../hooks/useTranslation';
 
 const NotificationButton = styled.button<{ $isSubscribed: boolean }>`
   position: fixed;
@@ -24,7 +25,8 @@ const NotificationButton = styled.button<{ $isSubscribed: boolean }>`
 `;
 
 export const PushNotificationButton: React.FC = () => {
-    const { userId, userRole } = useAuth();
+    const { userId } = useAuth();
+    const { t } = useTranslation();
     const [isSubscribed, setIsSubscribed] = useState(false);
     const [loading, setLoading] = useState(false);
     const toast = useToast();
@@ -40,16 +42,10 @@ export const PushNotificationButton: React.FC = () => {
                     if (subscription) {
                         try {
                             // Attempt to re-sync with backend to ensure userId is linked
-                            // We can't easily get the 'registration' object inside here without waiting
-                            // so we assume if we have a subscription, we try to send it to backend
-                            // ACTUALLY: We should just call subscribeUser again, it handles the backend call.
-                            // But we need the registration object.
                             await pushService.subscribeUser(registration, userId || undefined);
                             setIsSubscribed(true);
                         } catch (err) {
                             console.error('Backend sync failed, resetting subscription:', err);
-                            // If backend sync failed (e.g. 403 or server error), 
-                            // we should probably unsubscribe locally so the user can try again cleanly
                             await pushService.unsubscribeUser();
                             setIsSubscribed(false);
                         }
@@ -72,11 +68,17 @@ export const PushNotificationButton: React.FC = () => {
             if (registration) {
                 await pushService.subscribeUser(registration, userId || undefined);
                 setIsSubscribed(true);
-                toast.success('Successfully enabled notifications!');
+                toast.success(t('notifications.enabled'));
             }
         } catch (error) {
             console.error(error);
-            toast.error('Failed to enable notifications. Please try again.');
+            // Check for permission denied error
+            if (error instanceof Error && error.message.includes('permission')) {
+                toast.error(t('notifications.permissionDenied'));
+            } else {
+                toast.error(t('notifications.failed'));
+            }
+
             // Force unsubscribe locally if it failed halfway
             await pushService.unsubscribeUser();
             setIsSubscribed(false);
@@ -89,7 +91,7 @@ export const PushNotificationButton: React.FC = () => {
 
     return (
         <NotificationButton onClick={handleSubscribe} $isSubscribed={isSubscribed} disabled={loading}>
-            {loading ? 'Enabling...' : '🔔 Enable Notifications'}
+            {loading ? t('notifications.enabling') : t('notifications.enable')}
         </NotificationButton>
     );
 };

@@ -9,6 +9,9 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
     css: true,
+    // Restrict test discovery to project sources and skip libraries/tests in node_modules
+    include: ['src/**/*.{test,spec}.{js,ts,jsx,tsx}'],
+    exclude: ['node_modules/**', 'e2e/**', 'dist/**'],
   },
   resolve: {
     alias: {

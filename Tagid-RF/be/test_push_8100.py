@@ -1,12 +1,9 @@
-import requests
 import json
 
+import requests
+
 url = "http://localhost:8100/api/v1/push/send-notification"
-payload = {
-    "title": "Hello",
-    "body": "This is a test notification",
-    "icon": "/vite.svg"
-}
+payload = {"title": "Hello", "body": "This is a test notification", "icon": "/vite.svg"}
 headers = {"Content-Type": "application/json"}
 
 print(f"Sending request to {url}...")

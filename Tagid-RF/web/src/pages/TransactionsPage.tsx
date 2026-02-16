@@ -217,6 +217,7 @@ export function TransactionsPage() {
   const { userRole } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [providerFilter, setProviderFilter] = useState('all');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
 
@@ -243,6 +244,7 @@ export function TransactionsPage() {
     if (searchTerm && !txn.id.toLowerCase().includes(searchTerm.toLowerCase()) &&
       !txn.customer.includes(searchTerm)) return false;
     if (statusFilter !== 'all' && txn.status !== statusFilter) return false;
+    if (providerFilter !== 'all' && txn.paymentMethod !== providerFilter) return false;
     if (dateFrom && txn.date < dateFrom) return false;
     if (dateTo && txn.date > dateTo) return false;
     return true;
@@ -288,7 +290,7 @@ export function TransactionsPage() {
                 ₪{transactions.reduce((sum, t) => t.status === 'completed' ? sum + t.amount : sum, 0).toLocaleString()}
               </div>
               <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '0.5rem' }}>
-                אין נתונים להשוואה
+                &quot;אין נתונים להשוואה&quot;
               </div>
             </div>
             <div style={{
@@ -369,10 +371,20 @@ export function TransactionsPage() {
             <FilterGroup>
               <Label>סטטוס</Label>
               <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-                <option value="all">הכל</option>
+                <option value="all">הכל (סטטוס)</option>
                 <option value="completed">הושלם</option>
                 <option value="pending">ממתין</option>
                 <option value="failed">נכשל</option>
+              </Select>
+            </FilterGroup>
+
+            <FilterGroup>
+              <Label>ספק תשלום</Label>
+              <Select value={providerFilter} onChange={(e) => setProviderFilter(e.target.value)}>
+                <option value="all">הכל (ספק)</option>
+                <option value="Stripe">Stripe</option>
+                <option value="Tranzila">Tranzila</option>
+                <option value="Nayax">Nayax</option>
               </Select>
             </FilterGroup>
 
@@ -401,6 +413,7 @@ export function TransactionsPage() {
               <Button $variant="secondary" onClick={() => {
                 setSearchTerm('');
                 setStatusFilter('all');
+                setProviderFilter('all');
                 setDateFrom('');
                 setDateTo('');
               }}>

@@ -13,7 +13,17 @@ from app.api.v1.api import api_router
 from app.core.config import get_settings
 from app.core.logging import setup_logging
 from app.db.prisma import init_db, shutdown_db
-from app.routers import cart, exit_scan, inventory, products, stores, tags, users, websocket, web_push
+from app.routers import (
+    cart,
+    exit_scan,
+    inventory,
+    products,
+    stores,
+    tags,
+    users,
+    web_push,
+    websocket,
+)
 from app.services.database import init_db as init_rfid_db
 from app.services.rfid_reader import rfid_reader_service
 from app.services.tag_listener_service import tag_listener_service
@@ -60,8 +70,10 @@ async def lifespan(app: FastAPI):
         try:
             await init_db(app)
         except Exception as e:
-            logger.error(f"WARNING: Prisma DB initialization failed in background: {e}. Running without main DB.")
-            
+            logger.error(
+                f"WARNING: Prisma DB initialization failed in background: {e}. Running without main DB."
+            )
+
     asyncio.create_task(init_db_background())
 
     # Initialize RFID database tables (SQLAlchemy)
@@ -94,7 +106,7 @@ async def lifespan(app: FastAPI):
     async def connect_rfid_background():
         try:
             # Short initial delay to let server start
-            await asyncio.sleep(2) 
+            await asyncio.sleep(2)
             connected = await rfid_reader_service.connect()
             if connected:
                 logger.info("RFID reader initialized successfully")
@@ -173,11 +185,11 @@ async def root():
     }
 
 
-# Include RFID routers
-app.include_router(tags.router, prefix=f"{settings.API_V1_STR}/tags", tags=["RFID Tags"])
-
-# Include API router
+# Include API router first so versioned endpoints take precedence
 app.include_router(api_router, prefix=settings.API_V1_STR)
+
+# Include RFID routers (legacy/tag-specific router)
+app.include_router(tags.router, prefix=f"{settings.API_V1_STR}/tags", tags=["RFID Tags"])
 app.include_router(websocket.router, prefix="/ws", tags=["WebSocket"])
 
 # Include Store Management routers

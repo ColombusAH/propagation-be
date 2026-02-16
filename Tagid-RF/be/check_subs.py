@@ -1,6 +1,9 @@
 import asyncio
-from app.db.prisma import prisma_client
+
 from prisma.models import PushSubscription
+
+from app.db.prisma import prisma_client
+
 
 async def check():
     try:
@@ -11,6 +14,7 @@ async def check():
         print(f"ERROR: {e}")
     finally:
         await prisma_client.disconnect()
+
 
 if __name__ == "__main__":
     asyncio.run(check())

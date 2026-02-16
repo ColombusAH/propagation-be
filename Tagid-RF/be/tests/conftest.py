@@ -69,7 +69,8 @@ patch.object(Prisma, "disconnect", new_callable=AsyncMock).start()
 mock_prisma_instance = MagicMock()
 mock_prisma_instance.connect = AsyncMock()
 mock_prisma_instance.disconnect = AsyncMock()
-mock_prisma_instance.is_connected = MagicMock(return_value=True)
+# Default to not connected so connect() is exercised by tests that expect it
+mock_prisma_instance.is_connected = MagicMock(return_value=False)
 
 
 # Configure async context manager support (for `async with prisma_client.client as db:`)
@@ -90,12 +91,48 @@ for model_name in [
     "business",
     "store",
     "rfidtag",
+    "tagmapping",
     "rfidreader",
     "inventorysnapshot",
     "theftalert",
     "notificationpreference",
     "alertrecipient",
 ]:
+    # Helper that is both awaitable and callable (returns value when awaited or called)
+    class AwaitableCallable:
+        def __init__(self, value):
+            self._value = value
+
+        def __call__(self, *args, **kwargs):
+            # If caller provided a `where` dict, synthesize a lightweight result
+            where = None
+            if args:
+                # Some code calls find_unique(where) positionally
+                where = args[0]
+            if "where" in kwargs:
+                where = kwargs.get("where")
+
+            if isinstance(where, dict):
+                # Support common keys used in tests
+                if "epc" in where:
+                    epc = where.get("epc")
+                    return AwaitableCallable(SimpleNamespace(id=f"tag-{epc}", epc=epc, productId=f"SKU-{epc}", productDescription="Auto Tag", isPaid=False, status="ACTIVE", encryptedQr=f"ENCRYPTED_{epc}"))
+                if "email" in where:
+                    email = where.get("email")
+                    return AwaitableCallable(SimpleNamespace(id=f"user-{email}", email=email, role="CUSTOMER", businessId="biz-1", darkMode=False))
+
+            # Return self so callers can access attributes without awaiting
+            return self
+
+        def __await__(self):
+            async def _():
+                return self._value
+
+            return _().__await__()
+
+        def __getattr__(self, name):
+            return getattr(self._value, name)
+
     model_mock = MagicMock()
     model_mock.create = AsyncMock()
     model_mock.update = AsyncMock()
@@ -114,6 +151,8 @@ for model_name in [
             email="test@example.com",
             role="CUSTOMER",
             businessId="biz-1",
+            darkMode=False,
+            subId="google-sub-12345",
             is_active=True,
             password="hashedpassword",
             createdAt=datetime.now(),
@@ -123,26 +162,27 @@ for model_name in [
             address="Test Address",
             verifiedBy="email",
         )
-        model_mock.find_unique.return_value = default_user
-        model_mock.find_first.return_value = default_user
-        model_mock.create.return_value = default_user
+        # make find_* behave when awaited or when called without awaiting
+        model_mock.find_unique = AwaitableCallable(default_user)
+        model_mock.find_first = AwaitableCallable(default_user)
+        model_mock.create = AwaitableCallable(default_user)
     elif model_name == "business":
         default_biz = SimpleNamespace(id="biz-1", name="Dev Business", slug="dev-business")
-        model_mock.find_first.return_value = default_biz
-        model_mock.create.return_value = default_biz
+        model_mock.find_first = AwaitableCallable(default_biz)
+        model_mock.create = AwaitableCallable(default_biz)
     elif model_name == "rfidtag":
         default_tag = SimpleNamespace(
             id="tag-1",
-            epc="EPC1234567890",
+            epc="E123",
             productId="SKU-001",
             productDescription="Test Product",
             isPaid=False,
             status="ACTIVE",
             encryptedQr="qr-1",
         )
-        model_mock.find_unique.return_value = default_tag
-        model_mock.find_first.return_value = default_tag
-        model_mock.create.return_value = default_tag
+        model_mock.find_unique = AwaitableCallable(default_tag)
+        model_mock.find_first = AwaitableCallable(default_tag)
+        model_mock.create = AwaitableCallable(default_tag)
 
     setattr(mock_prisma_instance, model_name, model_mock)
 

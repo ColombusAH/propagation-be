@@ -1,33 +1,38 @@
-from fastapi import APIRouter, HTTPException, Depends, status
-from pydantic import BaseModel
-from typing import Optional, Dict, Any, List
 import logging
+from typing import Any, Dict, Optional
+
+from fastapi import APIRouter, HTTPException
+from prisma.models import PushSubscription
+from pydantic import BaseModel
+
 from app.core.config import get_settings
 from app.services.push_service import push_service
-
-from prisma.models import PushSubscription
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
 settings = get_settings()
+
 
 class SubscriptionSchema(BaseModel):
     endpoint: str
     keys: Dict[str, str]
     userId: Optional[str] = None
 
+
 class NotificationSchema(BaseModel):
     title: str
     body: str
     icon: Optional[str] = None
     data: Optional[Dict[str, Any]] = None
-    userId: Optional[str] = None # Target specific user
+    userId: Optional[str] = None  # Target specific user
+
 
 @router.get("/vapid-public-key")
 async def get_vapid_public_key():
     if not settings.VAPID_PUBLIC_KEY:
         raise HTTPException(status_code=500, detail="VAPID_PUBLIC_KEY not configured")
     return {"publicKey": settings.VAPID_PUBLIC_KEY.strip()}
+
 
 @router.post("/subscribe", status_code=201)
 async def subscribe(subscription: SubscriptionSchema):
@@ -36,14 +41,15 @@ async def subscribe(subscription: SubscriptionSchema):
         existing = await PushSubscription.prisma().find_unique(
             where={"endpoint": subscription.endpoint}
         )
-        
+
         if existing:
             # Update user if changed
             if subscription.userId and existing.userId != subscription.userId:
-                logger.info(f"Updating subscription {existing.id} user: {existing.userId} -> {subscription.userId}")
+                logger.info(
+                    f"Updating subscription {existing.id} user: {existing.userId} -> {subscription.userId}"
+                )
                 await PushSubscription.prisma().update(
-                    where={"id": existing.id},
-                    data={"userId": subscription.userId}
+                    where={"id": existing.id}, data={"userId": subscription.userId}
                 )
             return {"message": "Subscription updated"}
 
@@ -55,7 +61,7 @@ async def subscribe(subscription: SubscriptionSchema):
                 "endpoint": subscription.endpoint,
                 "p256dh": subscription.keys.get("p256dh"),
                 "auth": subscription.keys.get("auth"),
-                "userId": subscription.userId
+                "userId": subscription.userId,
             }
         )
         logger.info(f"Subscription created: {new_sub.id}")
@@ -64,10 +70,11 @@ async def subscribe(subscription: SubscriptionSchema):
         logger.error(f"Error subscribing: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
+
 @router.post("/send-notification")
 async def send_notification(notification: NotificationSchema):
     """
-    Send notification to users. 
+    Send notification to users.
     If userId is provided, sends to that user's subscriptions.
     Otherwise, sends to ALL subscriptions (broadcast).
     """
@@ -75,7 +82,7 @@ async def send_notification(notification: NotificationSchema):
         "title": notification.title,
         "body": notification.body,
         "icon": notification.icon or "/icon.png",
-        "data": notification.data or {}
+        "data": notification.data or {},
     }
 
     subscriptions = []
@@ -95,13 +102,7 @@ async def send_notification(notification: NotificationSchema):
     removed_count = 0
 
     for sub in subscriptions:
-        sub_info = {
-            "endpoint": sub.endpoint,
-            "keys": {
-                "p256dh": sub.p256dh,
-                "auth": sub.auth
-            }
-        }
+        sub_info = {"endpoint": sub.endpoint, "keys": {"p256dh": sub.p256dh, "auth": sub.auth}}
         try:
             success = push_service.send_notification(sub_info, payload)
             if success:
@@ -119,5 +120,5 @@ async def send_notification(notification: NotificationSchema):
         "message": "Notification process completed",
         "sent": sent_count,
         "failed": failed_count,
-        "removed": removed_count
+        "removed": removed_count,
     }

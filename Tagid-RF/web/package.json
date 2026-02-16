@@ -12,6 +12,7 @@
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:e2e": "playwright test",
+    "mock-backend": "node scripts/mock-backend.js",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:report": "playwright show-report",
     "type-check": "tsc --noEmit"

@@ -72,8 +72,8 @@ class TestCartEndpointsMock:
         assert data["items"][0]["epc"] == "E123"
 
     @patch("app.services.tag_encryption.get_encryption_service")
-    @patch("app.api.v1.endpoints.cart.prisma_client")
-    def test_add_to_cart_paid_item(self, mock_prisma_wrapper, mock_get_enc_svc):
+    @patch("app.db.dependencies.get_db")
+    def test_add_to_cart_paid_item(self, mock_get_db, mock_get_enc_svc):
         """Test adding a paid item fails."""
         mock_user = MockModel(id="u1", isActive=True)
         override_user(mock_user)
@@ -83,14 +83,14 @@ class TestCartEndpointsMock:
         mock_svc.decrypt_qr.side_effect = Exception("Decryption failed")
         mock_get_enc_svc.return_value = mock_svc
 
+        # Mock the database
         mock_db = MagicMock()
-        mock_client_instance = MagicMock()
-        mock_client_instance.__aenter__ = AsyncMock(return_value=mock_db)
-        mock_client_instance.__aexit__ = AsyncMock(return_value=None)
-        mock_prisma_wrapper.client = mock_client_instance
-
+        mock_db.rfidtag = MagicMock()
+        
+        # Create tag with isPaid=True
         tag = MockModel(epc="E123", isPaid=True)
         mock_db.rfidtag.find_unique = AsyncMock(return_value=tag)
+        mock_get_db.return_value = mock_db
 
         response = client.post("/api/v1/cart/add", json={"qr_data": "E123"})
         assert response.status_code == 400

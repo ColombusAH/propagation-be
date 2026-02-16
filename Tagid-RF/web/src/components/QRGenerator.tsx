@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import styled from 'styled-components';
 import { theme } from '@/styles/theme';
@@ -99,8 +99,10 @@ const ActionButton = styled.button`
   }
 
   &:disabled {
-    background: ${theme.colors.borderDark};
+    background: ${theme.colors.gray[100]};
+    color: ${theme.colors.gray[400]};
     cursor: not-allowed;
+    border: 1px solid ${theme.colors.border};
   }
 `;
 
@@ -113,65 +115,65 @@ const Placeholder = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  color: ${theme.colors.textLight};
+  color: ${theme.colors.textSecondary};
   font-size: ${theme.typography.fontSize.sm};
   text-align: center;
   padding: ${theme.spacing.md};
 `;
 
 interface QRGeneratorProps {
-    initialValue?: string;
-    onGenerate?: (value: string) => void;
+  initialValue?: string;
+  onGenerate?: (value: string) => void;
 }
 
 export function QRGenerator({ initialValue = '', onGenerate }: QRGeneratorProps) {
-    const { t } = useTranslation();
-    const [value, setValue] = useState(initialValue);
-    const [size, setSize] = useState<128 | 200 | 256>(200);
-    const qrRef = useRef<HTMLDivElement>(null);
+  const { t } = useTranslation();
+  const [value, setValue] = useState(initialValue);
+  const [size, setSize] = useState<128 | 200 | 256>(200);
+  const qrRef = useRef<HTMLDivElement>(null);
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setValue(e.target.value);
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setValue(e.target.value);
+  };
+
+  const handleDownload = () => {
+    if (!qrRef.current || !value) return;
+
+    const svg = qrRef.current.querySelector('svg');
+    if (!svg) return;
+
+    // Create canvas and convert SVG to PNG
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const svgData = new XMLSerializer().serializeToString(svg);
+    const img = new Image();
+
+    canvas.width = size;
+    canvas.height = size;
+
+    img.onload = () => {
+      ctx?.drawImage(img, 0, 0);
+      const pngUrl = canvas.toDataURL('image/png');
+
+      const link = document.createElement('a');
+      link.download = `qr-${value.substring(0, 20)}.png`;
+      link.href = pngUrl;
+      link.click();
     };
 
-    const handleDownload = () => {
-        if (!qrRef.current || !value) return;
+    img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+  };
 
-        const svg = qrRef.current.querySelector('svg');
-        if (!svg) return;
+  const handlePrint = () => {
+    if (!qrRef.current || !value) return;
 
-        // Create canvas and convert SVG to PNG
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        const svgData = new XMLSerializer().serializeToString(svg);
-        const img = new Image();
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) return;
 
-        canvas.width = size;
-        canvas.height = size;
+    const svg = qrRef.current.querySelector('svg');
+    if (!svg) return;
 
-        img.onload = () => {
-            ctx?.drawImage(img, 0, 0);
-            const pngUrl = canvas.toDataURL('image/png');
-
-            const link = document.createElement('a');
-            link.download = `qr-${value.substring(0, 20)}.png`;
-            link.href = pngUrl;
-            link.click();
-        };
-
-        img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
-    };
-
-    const handlePrint = () => {
-        if (!qrRef.current || !value) return;
-
-        const printWindow = window.open('', '_blank');
-        if (!printWindow) return;
-
-        const svg = qrRef.current.querySelector('svg');
-        if (!svg) return;
-
-        printWindow.document.write(`
+    printWindow.document.write(`
       <html>
         <head>
           <title>QR Code - ${value}</title>
@@ -194,72 +196,72 @@ export function QRGenerator({ initialValue = '', onGenerate }: QRGeneratorProps)
         </body>
       </html>
     `);
-        printWindow.document.close();
-        printWindow.focus();
-        printWindow.print();
-    };
+    printWindow.document.close();
+    printWindow.focus();
+    printWindow.print();
+  };
 
-    const handleGenerate = () => {
-        if (onGenerate && value) {
-            onGenerate(value);
-        }
-    };
+  const handleGenerate = () => {
+    if (onGenerate && value) {
+      onGenerate(value);
+    }
+  };
 
-    return (
-        <Container>
-            <InputContainer>
-                <Label>{t('qr.inputLabel')}</Label>
-                <Input
-                    type="text"
-                    value={value}
-                    onChange={handleInputChange}
-                    placeholder={t('qr.inputPlaceholder')}
-                />
-            </InputContainer>
+  return (
+    <Container>
+      <InputContainer>
+        <Label>{t('qr.inputLabel')}</Label>
+        <Input
+          type="text"
+          value={value}
+          onChange={handleInputChange}
+          placeholder={t('qr.inputPlaceholder')}
+        />
+      </InputContainer>
 
-            <SizeSelector>
-                <span>{t('qr.size')}:</span>
-                {([128, 200, 256] as const).map((s) => (
-                    <SizeButton
-                        key={s}
-                        $active={size === s}
-                        onClick={() => setSize(s)}
-                    >
-                        {s}px
-                    </SizeButton>
-                ))}
-            </SizeSelector>
+      <SizeSelector>
+        <span>{t('qr.size')}:</span>
+        {([128, 200, 256] as const).map((s) => (
+          <SizeButton
+            key={s}
+            $active={size === s}
+            onClick={() => setSize(s)}
+          >
+            {s}px
+          </SizeButton>
+        ))}
+      </SizeSelector>
 
-            <QRContainer>
-                {value ? (
-                    <QRWrapper ref={qrRef}>
-                        <QRCodeSVG
-                            value={value}
-                            size={size}
-                            level="H"
-                            includeMargin
-                        />
-                    </QRWrapper>
-                ) : (
-                    <Placeholder>
-                        {t('qr.inputPlaceholder')}
-                    </Placeholder>
-                )}
+      <QRContainer>
+        {value ? (
+          <QRWrapper ref={qrRef}>
+            <QRCodeSVG
+              value={value}
+              size={size}
+              level="H"
+              includeMargin
+            />
+          </QRWrapper>
+        ) : (
+          <Placeholder>
+            {t('qr.inputPlaceholder')}
+          </Placeholder>
+        )}
 
-                <ButtonGroup>
-                    <ActionButton onClick={handleDownload} disabled={!value}>
-                        📥 {t('qr.download')}
-                    </ActionButton>
-                    <ActionButton onClick={handlePrint} disabled={!value}>
-                        🖨️ {t('qr.print')}
-                    </ActionButton>
-                    {onGenerate && (
-                        <ActionButton onClick={handleGenerate} disabled={!value}>
-                            ✓ {t('qr.generate')}
-                        </ActionButton>
-                    )}
-                </ButtonGroup>
-            </QRContainer>
-        </Container>
-    );
+        <ButtonGroup>
+          <ActionButton onClick={handleDownload} disabled={!value}>
+            📥 {t('qr.download')}
+          </ActionButton>
+          <ActionButton onClick={handlePrint} disabled={!value}>
+            🖨️ {t('qr.print')}
+          </ActionButton>
+          {onGenerate && (
+            <ActionButton onClick={handleGenerate} disabled={!value}>
+              ✓ {t('qr.generate')}
+            </ActionButton>
+          )}
+        </ButtonGroup>
+      </QRContainer>
+    </Container>
+  );
 }

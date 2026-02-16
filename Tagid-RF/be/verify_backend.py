@@ -1,8 +1,10 @@
-import requests
 import json
 import sys
 
+import requests
+
 BASE_URL = "http://localhost:8000/api/v1"
+
 
 def check_backend_health():
     try:
@@ -16,6 +18,7 @@ def check_backend_health():
     except:
         print("❌ Could not connect to backend")
         return False
+
 
 def check_vapid():
     url = f"{BASE_URL}/push/vapid-public-key"
@@ -37,6 +40,7 @@ def check_vapid():
     except Exception as e:
         print(f"❌ Error checking VAPID: {e}")
     return False
+
 
 if __name__ == "__main__":
     print("--- Web Push Verification ---")

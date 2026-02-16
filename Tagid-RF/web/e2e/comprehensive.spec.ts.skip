@@ -1,0 +1,92 @@
+import { test, expect } from '@playwright/test';
+
+/**
+ * Comprehensive Test Suite for Tagid RF
+ * Covers scenarios defined in test_plan.md
+ */
+
+test.describe('Tagid RF Comprehensive Tests', () => {
+
+    test.beforeEach(async ({ page }) => {
+        await page.goto('/login');
+    });
+
+    // 3.1 SUPER_ADMIN Tests
+    test('SUPER_ADMIN: Login and Dashboard Access', async ({ page }) => {
+        // Login as Super Admin
+        await page.getByText('מנהל על').click();
+        await page.getByRole('button', { name: /התחבר כ/ }).click();
+
+        // Verify redirect to Dashboard
+        await expect(page).toHaveURL('/');
+        await expect(page.getByText('v1.0.7')).toBeVisible(); // Check Version Marker
+
+        // Check for specific Super Admin Sidebar items
+        await expect(page.getByText('ראשי')).toBeVisible();
+        await expect(page.getByText('ניהול')).toBeVisible();
+    });
+
+    // 3.2 NETWORK_ADMIN Tests (Simulated via Role Switch)
+    test('Role Switching: Super Admin to Network Admin', async ({ page }) => {
+        // Login first
+        await page.getByText('מנהל על').click();
+        await page.getByRole('button', { name: /התחבר כ/ }).click();
+        await page.waitForURL('/');
+
+        // Open Role Switcher (TopBar)
+        await page.getByRole('button', { name: /מנהל על/ }).click();
+
+        // Select Network Admin
+        await page.getByText('מנהל רשת').click();
+
+        // Verify badge update
+        await expect(page.getByRole('button', { name: /מנהל רשת/ })).toBeVisible();
+    });
+
+    // 4.1 Push Notifications UI
+    test('Push Notifications: Button Text and Localization', async ({ page }) => {
+        // Login
+        await page.getByText('מוכר').click();
+        await page.getByRole('button', { name: /התחבר כ/ }).click();
+        await page.waitForURL('/');
+
+        // Check "Enable Notifications" button text (Hebrew by default)
+        const enableBtn = page.getByRole('button', { name: /הפעל התראות/ });
+        await expect(enableBtn).toBeVisible();
+    });
+
+    // 4.2 Translation (i18n)
+    test('Translation: Toggle Language', async ({ page }) => {
+        // Login
+        await page.getByText('מנהל על').click();
+        await page.getByRole('button', { name: /התחבר כ/ }).click();
+        await page.waitForURL('/');
+
+        // Switch to English
+        await page.getByRole('button', { name: /EN/ }).click();
+
+        // Verify English UI
+        await expect(page.getByText('Main')).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Enable Notifications' })).toBeVisible();
+
+        // Switch back to Hebrew
+        await page.getByRole('button', { name: /HE/ }).click();
+        await expect(page.getByText('ראשי')).toBeVisible();
+        await expect(page.getByRole('button', { name: 'הפעל התראות' })).toBeVisible();
+    });
+
+    // 3.5 CUSTOMER Tests
+    test('CUSTOMER: Scan & Pay Flow UI', async ({ page }) => {
+        // Login as Customer
+        await page.getByText('לקוח').click();
+        await page.getByRole('button', { name: /התחבר כ/ }).click();
+
+        // Verify Customer specific UI (e.g., Scan button)
+        // Note: Camera might not be available in CI, checking for fallback or main element
+        await expect(page).toHaveURL('/');
+
+        // Check for "Scan" or "Catalog"
+        await expect(page.getByText('סריקה')).toBeVisible();
+    });
+
+});

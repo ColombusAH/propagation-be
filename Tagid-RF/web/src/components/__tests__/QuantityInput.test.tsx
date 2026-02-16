@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { useState } from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QuantityInput } from '../QuantityInput';
 
@@ -51,7 +51,6 @@ describe('QuantityInput', () => {
   });
 
   it('should handle direct input', async () => {
-    const user = userEvent.setup();
     const onChange = vi.fn();
 
     const Wrapper = () => {
@@ -66,8 +65,7 @@ describe('QuantityInput', () => {
     render(<Wrapper />);
 
     const input = screen.getByRole('spinbutton');
-    await user.clear(input);
-    await user.type(input, '10');
+    fireEvent.change(input, { target: { value: '10' } });
 
     expect(onChange).toHaveBeenLastCalledWith(10);
   });

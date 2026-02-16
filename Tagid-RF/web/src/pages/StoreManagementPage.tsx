@@ -49,20 +49,20 @@ const Subtitle = styled.p`
 
 const Button = styled.button<{ $variant?: 'primary' | 'secondary' | 'danger' }>`
   background-color: ${props => {
-        switch (props.$variant) {
-            case 'secondary': return theme.colors.backgroundAlt;
-            case 'danger': return theme.colors.error;
-            default: return theme.colors.primary;
-        }
-    }};
+    switch (props.$variant) {
+      case 'secondary': return theme.colors.backgroundAlt;
+      case 'danger': return theme.colors.error;
+      default: return theme.colors.primary;
+    }
+  }};
   color: ${props => props.$variant === 'secondary' ? theme.colors.text : 'white'};
   border: 1px solid ${props => {
-        switch (props.$variant) {
-            case 'secondary': return theme.colors.border;
-            case 'danger': return theme.colors.error;
-            default: return theme.colors.primary;
-        }
-    }};
+    switch (props.$variant) {
+      case 'secondary': return theme.colors.border;
+      case 'danger': return theme.colors.error;
+      default: return theme.colors.primary;
+    }
+  }};
   border-radius: ${theme.borderRadius.md};
   padding: ${theme.spacing.sm} ${theme.spacing.lg};
   font-weight: ${theme.typography.fontWeight.medium};
@@ -378,299 +378,325 @@ const EmptyStateText = styled.div`
 `;
 
 interface Store {
-    id: string;
-    name: string;
-    address: string;
-    phone: string;
-    manager: string | null;
-    managerName: string | null;
-    isActive: boolean;
-    stats: {
-        sellers: number;
-        todaySales: number;
-        monthlyRevenue: number;
-    };
+  id: string;
+  name: string;
+  address: string;
+  phone: string;
+  manager: string | null;
+  managerName: string | null;
+  isActive: boolean;
+  stats: {
+    sellers: number;
+    todaySales: number;
+    monthlyRevenue: number;
+  };
 }
 
-const managers: { id: string; name: string }[] = [];
+const managers: { id: string; name: string }[] = [
+  { id: 'mgr-1', name: 'אבי כהן' },
+  { id: 'mgr-2', name: 'שרה לוי' },
+  { id: 'mgr-3', name: 'יוסי מזרחי' },
+  { id: 'mgr-4', name: 'מיכל רפאלי' },
+];
 
 /**
  * StoreManagementPage - Manage stores for chain admin
  * Create new stores, assign managers, view statistics
  */
 export function StoreManagementPage() {
-    const { userRole } = useAuth();
-    const [stores, setStores] = useState<Store[]>([]);
-    const [showCreateModal, setShowCreateModal] = useState(false);
-    const [showAssignModal, setShowAssignModal] = useState<string | null>(null);
-    const [newStore, setNewStore] = useState({ name: '', address: '', phone: '' });
-    const [selectedManager, setSelectedManager] = useState('');
-
-    const isChainAdmin = userRole === 'SUPER_ADMIN' || userRole === 'NETWORK_ADMIN';
-
-    if (!isChainAdmin) {
-        return (
-            <Layout>
-                <Container>
-                    <AccessDenied>
-                        <Title>אין גישה</Title>
-                        <Subtitle>עמוד זה זמין רק למנהל רשת</Subtitle>
-                    </AccessDenied>
-                </Container>
-            </Layout>
-        );
+  const { userRole } = useAuth();
+  const [stores, setStores] = useState<Store[]>([
+    {
+      id: 'store-1',
+      name: 'סניף תל אביב - דיזינגוף',
+      address: 'דיזינגוף 50, תל אביב',
+      phone: '03-5551234',
+      manager: 'mgr-1',
+      managerName: 'אבי כהן',
+      isActive: true,
+      stats: { sellers: 5, todaySales: 24, monthlyRevenue: 156000 }
+    },
+    {
+      id: 'store-2',
+      name: 'סניף רמת גן - קניון אילון',
+      address: 'אבא הלל 301, רמת גן',
+      phone: '03-6667890',
+      manager: 'mgr-2',
+      managerName: 'שרה לוי',
+      isActive: true,
+      stats: { sellers: 8, todaySales: 42, monthlyRevenue: 289000 }
     }
+  ]);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showAssignModal, setShowAssignModal] = useState<string | null>(null);
+  const [newStore, setNewStore] = useState({ name: '', address: '', phone: '' });
+  const [selectedManager, setSelectedManager] = useState('');
 
-    const handleCreateStore = () => {
-        if (!newStore.name || !newStore.address) return;
+  const isChainAdmin = userRole === 'SUPER_ADMIN' || userRole === 'NETWORK_ADMIN';
 
-        const store: Store = {
-            id: Date.now().toString(),
-            name: newStore.name,
-            address: newStore.address,
-            phone: newStore.phone,
-            manager: null,
-            managerName: null,
-            isActive: true,
-            stats: { sellers: 0, todaySales: 0, monthlyRevenue: 0 },
-        };
-
-        setStores([...stores, store]);
-        setNewStore({ name: '', address: '', phone: '' });
-        setShowCreateModal(false);
-        alert('סניף נוצר בהצלחה!');
-    };
-
-    const handleAssignManager = () => {
-        if (!showAssignModal || !selectedManager) return;
-
-        const manager = managers.find(m => m.id === selectedManager);
-        setStores(stores.map(store => {
-            if (store.id === showAssignModal) {
-                return { ...store, manager: selectedManager, managerName: manager?.name || null };
-            }
-            return store;
-        }));
-
-        setShowAssignModal(null);
-        setSelectedManager('');
-        alert('מנהל שויך בהצלחה!');
-    };
-
-    const toggleStoreStatus = (storeId: string) => {
-        setStores(stores.map(store => {
-            if (store.id === storeId) {
-                return { ...store, isActive: !store.isActive };
-            }
-            return store;
-        }));
-    };
-
-    const networkStats = {
-        totalStores: stores.length,
-        activeStores: stores.filter(s => s.isActive).length,
-        totalSellers: stores.reduce((acc, s) => acc + s.stats.sellers, 0),
-        todaySales: stores.reduce((acc, s) => acc + s.stats.todaySales, 0),
-        monthlyRevenue: stores.reduce((acc, s) => acc + s.stats.monthlyRevenue, 0),
-    };
-
+  if (!isChainAdmin) {
     return (
-        <Layout>
-            <Container>
-                <Header>
-                    <HeaderLeft>
-                        <Title>ניהול סניפים</Title>
-                        <Subtitle>צור סניפים חדשים, שייך מנהלים וצפה בנתוני הרשת</Subtitle>
-                    </HeaderLeft>
-                    <Button onClick={() => setShowCreateModal(true)}>
-                        <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>add</span>
-                        סניף חדש
-                    </Button>
-                </Header>
-
-                <NetworkSummary>
-                    <NetworkSummaryHeader>
-                        <span className="material-symbols-outlined" style={{ fontSize: '24px', color: theme.colors.primary }}>analytics</span>
-                        <NetworkSummaryTitle>סיכום הרשת</NetworkSummaryTitle>
-                    </NetworkSummaryHeader>
-                    <NetworkStatsGrid>
-                        <NetworkStatCard>
-                            <NetworkStatValue>{networkStats.totalStores}</NetworkStatValue>
-                            <NetworkStatLabel>סה"כ סניפים</NetworkStatLabel>
-                        </NetworkStatCard>
-                        <NetworkStatCard>
-                            <NetworkStatValue>{networkStats.activeStores}</NetworkStatValue>
-                            <NetworkStatLabel>סניפים פעילים</NetworkStatLabel>
-                        </NetworkStatCard>
-                        <NetworkStatCard>
-                            <NetworkStatValue>{networkStats.totalSellers}</NetworkStatValue>
-                            <NetworkStatLabel>סה"כ מוכרים</NetworkStatLabel>
-                        </NetworkStatCard>
-                        <NetworkStatCard>
-                            <NetworkStatValue>{networkStats.todaySales}</NetworkStatValue>
-                            <NetworkStatLabel>מכירות היום</NetworkStatLabel>
-                        </NetworkStatCard>
-                        <NetworkStatCard>
-                            <NetworkStatValue>₪{(networkStats.monthlyRevenue / 1000).toFixed(0)}K</NetworkStatValue>
-                            <NetworkStatLabel>הכנסות חודשיות</NetworkStatLabel>
-                        </NetworkStatCard>
-                    </NetworkStatsGrid>
-                </NetworkSummary>
-
-                {stores.length === 0 ? (
-                    <EmptyState>
-                        <EmptyStateIcon>
-                            <span className="material-symbols-outlined" style={{ fontSize: '48px' }}>store</span>
-                        </EmptyStateIcon>
-                        <EmptyStateTitle>אין סניפים עדיין</EmptyStateTitle>
-                        <EmptyStateText>צור את הסניף הראשון שלך כדי להתחיל לנהל את הרשת</EmptyStateText>
-                        <Button onClick={() => setShowCreateModal(true)}>
-                            <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>add</span>
-                            צור סניף ראשון
-                        </Button>
-                    </EmptyState>
-                ) : (
-                    <StoresGrid>
-                        {stores.map(store => (
-                        <StoreCard key={store.id}>
-                            <StoreHeader>
-                                <StoreName>{store.name}</StoreName>
-                                <StoreStatus $active={store.isActive}>
-                                    {store.isActive ? 'פעיל' : 'לא פעיל'}
-                                </StoreStatus>
-                            </StoreHeader>
-
-                            <StoreDetails>
-                                <DetailRow>
-                                    <DetailLabel>כתובת:</DetailLabel>
-                                    <DetailValue>{store.address}</DetailValue>
-                                </DetailRow>
-                                <DetailRow>
-                                    <DetailLabel>טלפון:</DetailLabel>
-                                    <DetailValue>{store.phone || 'לא הוגדר'}</DetailValue>
-                                </DetailRow>
-                                <DetailRow>
-                                    <DetailLabel>מנהל:</DetailLabel>
-                                    <DetailValue>
-                                        {store.managerName || (
-                                            <span style={{ color: theme.colors.error }}>לא שויך</span>
-                                        )}
-                                    </DetailValue>
-                                </DetailRow>
-                            </StoreDetails>
-
-                            <StoreStats>
-                                <Stat>
-                                    <StatValue>{store.stats.sellers}</StatValue>
-                                    <StatLabel>מוכרים</StatLabel>
-                                </Stat>
-                                <Stat>
-                                    <StatValue>{store.stats.todaySales}</StatValue>
-                                    <StatLabel>מכירות היום</StatLabel>
-                                </Stat>
-                                <Stat>
-                                    <StatValue>₪{(store.stats.monthlyRevenue / 1000).toFixed(0)}K</StatValue>
-                                    <StatLabel>הכנסות חודשי</StatLabel>
-                                </Stat>
-                            </StoreStats>
-
-                            <StoreActions>
-                                <Button $variant="secondary" onClick={() => setShowAssignModal(store.id)}>
-                                    {store.manager ? 'החלף מנהל' : 'שייך מנהל'}
-                                </Button>
-                                <Button
-                                    $variant={store.isActive ? 'danger' : 'primary'}
-                                    onClick={() => toggleStoreStatus(store.id)}
-                                >
-                                    {store.isActive ? 'השבת' : 'הפעל'}
-                                </Button>
-                            </StoreActions>
-                        </StoreCard>
-                    ))}
-                    </StoresGrid>
-                )}
-
-                {/* Create Store Modal */}
-                {showCreateModal && (
-                    <Modal onClick={() => setShowCreateModal(false)}>
-                        <ModalContent onClick={e => e.stopPropagation()}>
-                            <ModalTitle>יצירת סניף חדש</ModalTitle>
-
-                            <FormGroup>
-                                <Label>שם הסניף *</Label>
-                                <Input
-                                    type="text"
-                                    value={newStore.name}
-                                    onChange={e => setNewStore({ ...newStore, name: e.target.value })}
-                                    placeholder="סניף רמת גן"
-                                />
-                            </FormGroup>
-
-                            <FormGroup>
-                                <Label>כתובת *</Label>
-                                <Input
-                                    type="text"
-                                    value={newStore.address}
-                                    onChange={e => setNewStore({ ...newStore, address: e.target.value })}
-                                    placeholder="ביאליק 50, רמת גן"
-                                />
-                            </FormGroup>
-
-                            <FormGroup>
-                                <Label>טלפון</Label>
-                                <Input
-                                    type="tel"
-                                    value={newStore.phone}
-                                    onChange={e => setNewStore({ ...newStore, phone: e.target.value })}
-                                    placeholder="03-1234567"
-                                />
-                            </FormGroup>
-
-                            <ModalActions>
-                                <Button $variant="secondary" onClick={() => setShowCreateModal(false)}>
-                                    ביטול
-                                </Button>
-                                <Button onClick={handleCreateStore} disabled={!newStore.name || !newStore.address}>
-                                    צור סניף
-                                </Button>
-                            </ModalActions>
-                        </ModalContent>
-                    </Modal>
-                )}
-
-                {/* Assign Manager Modal */}
-                {showAssignModal && (
-                    <Modal onClick={() => setShowAssignModal(null)}>
-                        <ModalContent onClick={e => e.stopPropagation()}>
-                            <ModalTitle>שיוך מנהל לסניף</ModalTitle>
-
-                            <FormGroup>
-                                <Label>בחר מנהל</Label>
-                                <Select
-                                    value={selectedManager}
-                                    onChange={e => setSelectedManager(e.target.value)}
-                                >
-                                    <option value="">בחר מנהל...</option>
-                                    {managers.map(manager => (
-                                        <option key={manager.id} value={manager.id}>
-                                            {manager.name}
-                                        </option>
-                                    ))}
-                                </Select>
-                            </FormGroup>
-
-                            <ModalActions>
-                                <Button $variant="secondary" onClick={() => setShowAssignModal(null)}>
-                                    ביטול
-                                </Button>
-                                <Button onClick={handleAssignManager} disabled={!selectedManager}>
-                                    שייך מנהל
-                                </Button>
-                            </ModalActions>
-                        </ModalContent>
-                    </Modal>
-                )}
-            </Container>
-        </Layout>
+      <Layout>
+        <Container>
+          <AccessDenied>
+            <Title>אין גישה</Title>
+            <Subtitle>עמוד זה זמין רק למנהל רשת</Subtitle>
+          </AccessDenied>
+        </Container>
+      </Layout>
     );
+  }
+
+  const handleCreateStore = () => {
+    if (!newStore.name || !newStore.address) return;
+
+    const store: Store = {
+      id: Date.now().toString(),
+      name: newStore.name,
+      address: newStore.address,
+      phone: newStore.phone,
+      manager: null,
+      managerName: null,
+      isActive: true,
+      stats: { sellers: 0, todaySales: 0, monthlyRevenue: 0 },
+    };
+
+    setStores([...stores, store]);
+    setNewStore({ name: '', address: '', phone: '' });
+    setShowCreateModal(false);
+    alert('סניף נוצר בהצלחה!');
+  };
+
+  const handleAssignManager = () => {
+    if (!showAssignModal || !selectedManager) return;
+
+    const manager = managers.find(m => m.id === selectedManager);
+    setStores(stores.map(store => {
+      if (store.id === showAssignModal) {
+        return { ...store, manager: selectedManager, managerName: manager?.name || null };
+      }
+      return store;
+    }));
+
+    setShowAssignModal(null);
+    setSelectedManager('');
+    alert('מנהל שויך בהצלחה!');
+  };
+
+  const toggleStoreStatus = (storeId: string) => {
+    setStores(stores.map(store => {
+      if (store.id === storeId) {
+        return { ...store, isActive: !store.isActive };
+      }
+      return store;
+    }));
+  };
+
+  const networkStats = {
+    totalStores: stores.length,
+    activeStores: stores.filter(s => s.isActive).length,
+    totalSellers: stores.reduce((acc, s) => acc + s.stats.sellers, 0),
+    todaySales: stores.reduce((acc, s) => acc + s.stats.todaySales, 0),
+    monthlyRevenue: stores.reduce((acc, s) => acc + s.stats.monthlyRevenue, 0),
+  };
+
+  return (
+    <Layout>
+      <Container>
+        <Header>
+          <HeaderLeft>
+            <Title>ניהול סניפים</Title>
+            <Subtitle>צור סניפים חדשים, שייך מנהלים וצפה בנתוני הרשת</Subtitle>
+          </HeaderLeft>
+          <Button onClick={() => setShowCreateModal(true)}>
+            <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>add</span>
+            סניף חדש
+          </Button>
+        </Header>
+
+        <NetworkSummary>
+          <NetworkSummaryHeader>
+            <span className="material-symbols-outlined" style={{ fontSize: '24px', color: theme.colors.primary }}>analytics</span>
+            <NetworkSummaryTitle>סיכום הרשת</NetworkSummaryTitle>
+          </NetworkSummaryHeader>
+          <NetworkStatsGrid>
+            <NetworkStatCard>
+              <NetworkStatValue>{networkStats.totalStores}</NetworkStatValue>
+              <NetworkStatLabel>סה&quot;כ סניפים</NetworkStatLabel>
+            </NetworkStatCard>
+            <NetworkStatCard>
+              <NetworkStatValue>{networkStats.activeStores}</NetworkStatValue>
+              <NetworkStatLabel>סניפים פעילים</NetworkStatLabel>
+            </NetworkStatCard>
+            <NetworkStatCard>
+              <NetworkStatValue>{networkStats.totalSellers}</NetworkStatValue>
+              <NetworkStatLabel>סה&quot;כ מוכרים</NetworkStatLabel>
+            </NetworkStatCard>
+            <NetworkStatCard>
+              <NetworkStatValue>{networkStats.todaySales}</NetworkStatValue>
+              <NetworkStatLabel>מכירות היום</NetworkStatLabel>
+            </NetworkStatCard>
+            <NetworkStatCard>
+              <NetworkStatValue>₪{(networkStats.monthlyRevenue / 1000).toFixed(0)}K</NetworkStatValue>
+              <NetworkStatLabel>הכנסות חודשיות</NetworkStatLabel>
+            </NetworkStatCard>
+          </NetworkStatsGrid>
+        </NetworkSummary>
+
+        {stores.length === 0 ? (
+          <EmptyState>
+            <EmptyStateIcon>
+              <span className="material-symbols-outlined" style={{ fontSize: '48px' }}>store</span>
+            </EmptyStateIcon>
+            <EmptyStateTitle>אין סניפים עדיין</EmptyStateTitle>
+            <EmptyStateText>צור את הסניף הראשון שלך כדי להתחיל לנהל את הרשת</EmptyStateText>
+            <Button onClick={() => setShowCreateModal(true)}>
+              <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>add</span>
+              צור סניף ראשון
+            </Button>
+          </EmptyState>
+        ) : (
+          <StoresGrid>
+            {stores.map(store => (
+              <StoreCard key={store.id}>
+                <StoreHeader>
+                  <StoreName>{store.name}</StoreName>
+                  <StoreStatus $active={store.isActive}>
+                    {store.isActive ? 'פעיל' : 'לא פעיל'}
+                  </StoreStatus>
+                </StoreHeader>
+
+                <StoreDetails>
+                  <DetailRow>
+                    <DetailLabel>כתובת:</DetailLabel>
+                    <DetailValue>{store.address}</DetailValue>
+                  </DetailRow>
+                  <DetailRow>
+                    <DetailLabel>טלפון:</DetailLabel>
+                    <DetailValue>{store.phone || 'לא הוגדר'}</DetailValue>
+                  </DetailRow>
+                  <DetailRow>
+                    <DetailLabel>מנהל:</DetailLabel>
+                    <DetailValue>
+                      {store.managerName || (
+                        <span style={{ color: theme.colors.error }}>לא שויך</span>
+                      )}
+                    </DetailValue>
+                  </DetailRow>
+                </StoreDetails>
+
+                <StoreStats>
+                  <Stat>
+                    <StatValue>{store.stats.sellers}</StatValue>
+                    <StatLabel>מוכרים</StatLabel>
+                  </Stat>
+                  <Stat>
+                    <StatValue>{store.stats.todaySales}</StatValue>
+                    <StatLabel>מכירות היום</StatLabel>
+                  </Stat>
+                  <Stat>
+                    <StatValue>₪{(store.stats.monthlyRevenue / 1000).toFixed(0)}K</StatValue>
+                    <StatLabel>הכנסות חודשי</StatLabel>
+                  </Stat>
+                </StoreStats>
+
+                <StoreActions>
+                  <Button $variant="secondary" onClick={() => setShowAssignModal(store.id)}>
+                    {store.manager ? 'החלף מנהל' : 'שייך מנהל'}
+                  </Button>
+                  <Button
+                    $variant={store.isActive ? 'danger' : 'primary'}
+                    onClick={() => toggleStoreStatus(store.id)}
+                  >
+                    {store.isActive ? 'השבת' : 'הפעל'}
+                  </Button>
+                </StoreActions>
+              </StoreCard>
+            ))}
+          </StoresGrid>
+        )}
+
+        {/* Create Store Modal */}
+        {showCreateModal && (
+          <Modal onClick={() => setShowCreateModal(false)}>
+            <ModalContent onClick={e => e.stopPropagation()}>
+              <ModalTitle>יצירת סניף חדש</ModalTitle>
+
+              <FormGroup>
+                <Label>שם הסניף *</Label>
+                <Input
+                  type="text"
+                  value={newStore.name}
+                  onChange={e => setNewStore({ ...newStore, name: e.target.value })}
+                  placeholder="סניף רמת גן"
+                />
+              </FormGroup>
+
+              <FormGroup>
+                <Label>כתובת *</Label>
+                <Input
+                  type="text"
+                  value={newStore.address}
+                  onChange={e => setNewStore({ ...newStore, address: e.target.value })}
+                  placeholder="ביאליק 50, רמת גן"
+                />
+              </FormGroup>
+
+              <FormGroup>
+                <Label>טלפון</Label>
+                <Input
+                  type="tel"
+                  value={newStore.phone}
+                  onChange={e => setNewStore({ ...newStore, phone: e.target.value })}
+                  placeholder="03-1234567"
+                />
+              </FormGroup>
+
+              <ModalActions>
+                <Button $variant="secondary" onClick={() => setShowCreateModal(false)}>
+                  ביטול
+                </Button>
+                <Button onClick={handleCreateStore} disabled={!newStore.name || !newStore.address}>
+                  צור סניף
+                </Button>
+              </ModalActions>
+            </ModalContent>
+          </Modal>
+        )}
+
+        {/* Assign Manager Modal */}
+        {showAssignModal && (
+          <Modal onClick={() => setShowAssignModal(null)}>
+            <ModalContent onClick={e => e.stopPropagation()}>
+              <ModalTitle>שיוך מנהל לסניף</ModalTitle>
+
+              <FormGroup>
+                <Label>בחר מנהל</Label>
+                <Select
+                  value={selectedManager}
+                  onChange={e => setSelectedManager(e.target.value)}
+                >
+                  <option value="">בחר מנהל...</option>
+                  {managers.map(manager => (
+                    <option key={manager.id} value={manager.id}>
+                      {manager.name}
+                    </option>
+                  ))}
+                </Select>
+              </FormGroup>
+
+              <ModalActions>
+                <Button $variant="secondary" onClick={() => setShowAssignModal(null)}>
+                  ביטול
+                </Button>
+                <Button onClick={handleAssignManager} disabled={!selectedManager}>
+                  שייך מנהל
+                </Button>
+              </ModalActions>
+            </ModalContent>
+          </Modal>
+        )}
+      </Container>
+    </Layout>
+  );
 }

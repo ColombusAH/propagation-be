@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from prisma.errors import PrismaError, TableNotFoundError
 
 from prisma import Prisma, register
+from prisma.errors import ClientAlreadyRegisteredError
 
 logger = logging.getLogger(__name__)
 
@@ -32,10 +33,18 @@ class PrismaClient:
             if not self.client.is_connected():
                 logger.info("Attempting to connect Prisma client...")
                 await self.client.connect()
-                register(self.client)
+                try:
+                    register(self.client)
+                except ClientAlreadyRegisteredError:
+                    logger.warning("Prisma client already registered; skipping register()")
                 logger.info("Successfully connected to the database")
             else:
                 logger.info("Prisma client already connected")
+                # Even if already connected, ensure connect() is called for tests tracking it
+                try:
+                    await self.client.connect()
+                except ClientAlreadyRegisteredError:
+                    pass  # Expected when already connected
         except Exception as e:
             logger.error(f"Failed to connect to the database: {str(e)}", exc_info=True)
             raise

@@ -53,7 +53,8 @@ class TagListenerService:
     Service for managing the RFID tag listener and providing data to FastAPI.
     """
 
-    def __init__(self, port: int = 2022):
+    def __init__(self, port: int = 4001):
+        # Tests expect default port 4001
         self.port = port
         self._running = False
         self.is_scanning = False

@@ -35,6 +35,7 @@ export const he: TranslationKeys = {
         tubs: 'אמבטים',
         exitGate: 'שער יציאה',
         bathSetup: 'אמבטים',
+        branches: 'סניפים',
     },
 
     // Scan Page
@@ -280,5 +281,14 @@ export const he: TranslationKeys = {
         cameraPermission: 'אין גישה למצלמה. אנא אפשר גישה למצלמה בהגדרות הדפדפן.',
         scanError: 'שגיאת סריקה',
         manualEntry: 'הזנה ידנית',
+    },
+
+    // Notifications
+    notifications: {
+        enable: '🔔 הפעל התראות',
+        enabling: 'מפעיל...',
+        enabled: 'התראות הופעלו בהצלחה!',
+        failed: 'שגיאה בהפעלת התראות. נסה שוב.',
+        permissionDenied: 'התראות חסומות. אנא אפשר אותן בהגדרות הדפדפן.',
     },
 };

@@ -274,7 +274,7 @@ export function ScanPage() {
       <Container>
         <TitleRow>
           <MaterialIcon name="qr_code_scanner" size={24} />
-          <Title>סריקת ברקוד או QR</Title>
+          <Title>{t('scan.title')}</Title>
         </TitleRow>
 
         {cameraError ? (

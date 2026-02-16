@@ -158,7 +158,22 @@ async def get_me(current_user: User = Depends(get_current_user)):
     logger.info(f"Returning authenticated user details for {current_user.email}")
     # The get_current_user dependency handles authentication and fetching.
     # We just need to return the user object provided by the dependency.
-    return current_user
+    # Ensure response always contains `darkMode` to avoid ResponseValidationError
+    try:
+        if hasattr(current_user, "model_dump"):
+            user_data = current_user.model_dump()
+        elif hasattr(current_user, "dict"):
+            user_data = current_user.dict()
+        else:
+            # Fallback for SimpleNamespace or other mocks
+            user_data = {k: v for k, v in getattr(current_user, "__dict__", {}).items()}
+    except Exception:
+        user_data = {}
+
+    if "darkMode" not in user_data:
+        user_data["darkMode"] = False
+
+    return user_data
 
 
 @router.post("/google", status_code=status.HTTP_200_OK)

@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import styled from 'styled-components';
 import { Layout } from '@/components/Layout';
 import { useAuth } from '@/contexts/AuthContext';
 import { useStore } from '@/store';
 import { useTranslation } from '@/hooks/useTranslation';
 import { theme } from '@/styles/theme';
+import type { Currency } from '@/i18n';
 
 const Container = styled.div`
   padding: ${theme.spacing.xl};
@@ -341,10 +342,11 @@ const MissingFieldTag = styled.span`
   align-items: center;
   gap: 4px;
   padding: 4px 10px;
-  background: ${theme.colors.gray[100]};
-  color: ${theme.colors.textSecondary};
+  background: ${theme.colors.gray[200]};
+  color: ${theme.colors.text};
   border-radius: ${theme.borderRadius.full};
   font-size: ${theme.typography.fontSize.xs};
+  font-weight: ${theme.typography.fontWeight.medium};
 `;
 
 
@@ -508,7 +510,7 @@ export function SettingsPage() {
               <SettingLabel>{t('settings.currency')}</SettingLabel>
               <SettingDescription>{t('settings.currencyDesc')}</SettingDescription>
             </SettingInfo>
-            <Select value={currency} onChange={(e) => setCurrency(e.target.value as any)} style={{ direction: 'ltr', textAlign: 'right' }}>
+            <Select value={currency} onChange={(e) => setCurrency(e.target.value as Currency)} style={{ direction: 'ltr', textAlign: 'right' }}>
               <option value="ILS">{t('currency.ils')}</option>
               <option value="USD">{t('currency.usd')}</option>
               <option value="EUR">{t('currency.eur')}</option>
