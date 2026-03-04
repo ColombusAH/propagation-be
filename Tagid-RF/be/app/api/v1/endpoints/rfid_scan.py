@@ -19,11 +19,13 @@ from app.db.prisma import prisma_client
 from app.services.rfid_reader import rfid_reader_manager
 from app.services.tag_listener_service import tag_listener_service
 
+
 def get_reader(reader_id: Optional[str] = None):
     reader = rfid_reader_manager.get_reader(reader_id)
     if not reader:
         raise HTTPException(status_code=404, detail="RFID Reader not found or not connected")
     return reader
+
 
 logger = logging.getLogger(__name__)
 
@@ -343,7 +345,10 @@ async def initialize_device(
     reader = get_reader(reader_id)
     success = await reader.initialize_device()
     if success:
-        return {"status": "initialized", "message": f"Device {reader.name} initialized successfully"}
+        return {
+            "status": "initialized",
+            "message": f"Device {reader.name} initialized successfully",
+        }
     raise HTTPException(status_code=500, detail="Failed to initialize device")
 
 
@@ -376,9 +381,7 @@ async def read_tag_memory(
 ):
     """Read tag memory bank (TID, User, etc)."""
     reader = get_reader(reader_id)
-    data = await reader.read_tag_memory(
-        request.mem_bank, request.start_addr, request.word_count
-    )
+    data = await reader.read_tag_memory(request.mem_bank, request.start_addr, request.word_count)
     if data:
         return {"success": True, "data": data.hex().upper(), "length": len(data)}
     raise HTTPException(status_code=500, detail="Failed to read tag memory")
@@ -598,9 +601,7 @@ async def set_query_params(
 ):
     """Set Query command parameters for inventory optimization."""
     reader = get_reader(reader_id)
-    success = await reader.set_query_params(
-        request.q_value, request.session, request.target
-    )
+    success = await reader.set_query_params(request.q_value, request.session, request.target)
     if success:
         return {"status": "success", "q_value": request.q_value}
     raise HTTPException(status_code=500, detail="Failed to set query params")

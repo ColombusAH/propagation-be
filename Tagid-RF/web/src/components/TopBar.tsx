@@ -32,8 +32,7 @@ const LeftSection = styled.div`
 `;
 
 const PageTitle = styled.h1`
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  font-size: ${props => (props.theme.typography.fontSize as any)['xl']};
+  font-size: ${props => props.theme.typography.fontSize.xl};
   font-weight: ${props => props.theme.typography.fontWeight.bold};
   color: ${props => props.theme.colors.text};
   margin: 0;
@@ -205,7 +204,7 @@ export function TopBar({ onMenuClick }: TopBarProps) {
             borderRadius: '4px',
             marginLeft: '0.75rem',
             fontWeight: 600
-          }}>v1.0.7</span>
+          }}>v1.1.0</span>
         </LeftSection>
 
         <RightSection>

@@ -419,6 +419,33 @@ def stop_inventory():
     return send_command_to_active_client(0x0028)
 
 
+def trigger_alarm(duration_ms: int = 1000):
+    """
+    Trigger the hardware alarm/buzzer mapped to Relay 1.
+    This sends the command to close Relay 1, waits for duration, then opens it.
+    """
+    # 0x01 = Close relay, 0x00 = Open relay
+    RFM_RELEASE_CLOSE_RELAY1 = 0x0077
+
+    def _alarm_sequence():
+        # Close relay
+        if send_command_to_active_client(RFM_RELEASE_CLOSE_RELAY1, struct.pack("B", 0x01)):
+            logger.info("Relay 1 CLOSED (Alarm ON)")
+            import time
+            time.sleep(duration_ms / 1000.0)
+            # Open relay
+            if send_command_to_active_client(RFM_RELEASE_CLOSE_RELAY1, struct.pack("B", 0x00)):
+                logger.info("Relay 1 OPENED (Alarm OFF)")
+            else:
+                logger.error("Failed to OPEN Relay 1 to clear alarm!")
+        else:
+            logger.error("Failed to CLOSE Relay 1 for alarm!")
+
+    import threading
+    threading.Thread(target=_alarm_sequence, daemon=True).start()
+    return True
+
+
 # ============================================================================
 # CONNECTION HANDLER
 # ============================================================================
@@ -551,6 +578,10 @@ def get_tag_stats() -> Dict[str, Any]:
         "total_scans": tag_store.get_total_count(),
         "unique_epcs": tag_store.get_unique_count(),
     }
+
+
+# Export trigger_alarm so it can be imported
+__all__ = ['set_tag_callback', 'start_inventory', 'stop_inventory', 'trigger_alarm', 'tag_store', 'start_server', 'get_recent_tags', 'get_tag_stats']
 
 
 if __name__ == "__main__":

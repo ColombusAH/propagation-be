@@ -15,16 +15,15 @@ const Container = styled.div`
 
 const Header = styled.div`
   margin-bottom: ${theme.spacing.xl};
-  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+  background: ${theme.colors.surface};
   padding: ${theme.spacing.xl};
   border-radius: ${theme.borderRadius.xl};
-  box-shadow: ${theme.shadows.lg};
-  border-right: 10px solid #1E3A8A;
+  box-shadow: ${theme.shadows.sm};
+  border: 1px solid ${theme.colors.border};
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: ${theme.spacing.lg};
-  color: white;
   animation: ${theme.animations.slideUp};
   position: relative;
   overflow: hidden;
@@ -34,29 +33,11 @@ const Header = styled.div`
     align-items: flex-start;
     gap: ${theme.spacing.md};
   }
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 86c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zm66-3c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zm-46-45c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zm20-17c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
-    opacity: 0.2;
-  }
-
-  h1, p {
-    color: white;
-    position: relative;
-    z-index: 1;
-  }
 `;
 
 const HeaderContent = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  position: relative;
+  z-index: 1;
 `;
 
 const SettingsButton = styled(Link)`

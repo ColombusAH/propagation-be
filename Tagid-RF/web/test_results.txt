@@ -1,0 +1,561 @@
+﻿
+Running 27 tests using 6 workers
+
+PAGE LOG: [vite] connecting...
+PAGE LOG: [vite] connected.
+PAGE LOG: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+PAGE LOG: --- App Version: 1.0.1 (Auth & URL Fixes) ---
+PAGE LOG: Connecting to WS: ws://localhost:5001/ws/rfid
+PAGE LOG: useWebSocket unmounting, disconnecting...
+PAGE LOG: WebSocket connection to 'ws://localhost:5001/ws/rfid' failed: WebSocket is closed before the connection is established.
+PAGE LOG: Connecting to WS: ws://localhost:5001/ws/rfid
+  Γ£ô   3 [chromium] ΓÇ║ e2e\app.spec.ts:9:3 ΓÇ║ App Loading ΓÇ║ should load the home page (3.1s)
+PAGE LOG: WebSocket connection to 'ws://localhost:5001/ws/rfid' failed: Connection closed before receiving a handshake response
+PAGE LOG: WS Error: Event
+PAGE LOG: WS Closed: 1006 
+PAGE LOG: WS will attempt to reconnect in 3s...
+  Γ£ô   2 [chromium] ΓÇ║ e2e\mocked-comprehensive.spec.ts:120:3 ΓÇ║ Tagid RF Comprehensive Tests (Mocked) ΓÇ║ SUPER_ADMIN: Login and Dashboard Access (3.3s)
+PAGE LOG: [vite] connecting...
+  Γ£ÿ   5 [chromium] ΓÇ║ e2e\bath-cart.spec.ts:18:3 ΓÇ║ Bath Cart and Customer Cart Flow ΓÇ║ Store Manager can view Bath Setup (2.8s)
+  Γ£ÿ   1 [chromium] ΓÇ║ e2e\push-notification.spec.ts:3:3 ΓÇ║ Push Notifications ΓÇ║ Should fetch VAPID public key without 500 error (3.0s)
+PAGE LOG: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+PAGE LOG: --- App Version: 1.0.1 (Auth & URL Fixes) ---
+PAGE LOG: [vite] connected.
+  Γ£ô   7 [chromium] ΓÇ║ e2e\app.spec.ts:20:3 ΓÇ║ App Loading ΓÇ║ should have proper page title (1.6s)
+PAGE LOG: Connecting to WS: ws://localhost:5001/ws/rfid
+PAGE LOG: useWebSocket unmounting, disconnecting...
+PAGE LOG: WebSocket connection to 'ws://localhost:5001/ws/rfid' failed: WebSocket is closed before the connection is established.
+PAGE LOG: Connecting to WS: ws://localhost:5001/ws/rfid
+PAGE LOG: WebSocket connection to 'ws://localhost:5001/ws/rfid' failed: Connection closed before receiving a handshake response
+PAGE LOG: WS Error: Event
+PAGE LOG: WS Closed: 1006 
+PAGE LOG: WS will attempt to reconnect in 3s...
+Console Error in Technician Wizard: Received `%s` for a non-boolean attribute `%s`.
+
+If you want to write it to the DOM, pass a string instead: %s="%s" or %s={value.toString()}. true active active true active
+Console Error in Technician Wizard: Received `%s` for a non-boolean attribute `%s`.
+
+If you want to write it to the DOM, pass a string instead: %s="%s" or %s={value.toString()}.
+
+If you used to conditionally omit it with %s={condition && value}, pass %s={condition ? value : undefined} instead. false completed completed false completed completed completed
+  Γ£ô   9 [chromium] ΓÇ║ e2e\app.spec.ts:29:3 ΓÇ║ App Loading ΓÇ║ should be responsive on mobile viewport (1.9s)
+Console Error in Technician Wizard: Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+Console Error in Technician Wizard: AxiosError: Request failed with status code 500
+    at settle (http://localhost:5001/node_modules/.vite/deps/axios.js?v=564a0fda:1267:12)
+    at XMLHttpRequest.onloadend (http://localhost:5001/node_modules/.vite/deps/axios.js?v=564a0fda:1616:7)
+    at Axios.request (http://localhost:5001/node_modules/.vite/deps/axios.js?v=564a0fda:2233:41)
+    at async fetchStores (http://localhost:5001/src/pages/TechnicianWizardPage.tsx:196:20)
+Console Error in Technician Wizard: Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+Console Error in Technician Wizard: AxiosError: Request failed with status code 500
+    at settle (http://localhost:5001/node_modules/.vite/deps/axios.js?v=564a0fda:1267:12)
+    at XMLHttpRequest.onloadend (http://localhost:5001/node_modules/.vite/deps/axios.js?v=564a0fda:1616:7)
+    at Axios.request (http://localhost:5001/node_modules/.vite/deps/axios.js?v=564a0fda:2233:41)
+    at async fetchReaders (http://localhost:5001/src/pages/TechnicianWizardPage.tsx:204:20)
+Console Error in Technician Wizard: Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+Console Error in Technician Wizard: AxiosError: Request failed with status code 500
+    at settle (http://localhost:5001/node_modules/.vite/deps/axios.js?v=564a0fda:1267:12)
+    at XMLHttpRequest.onloadend (http://localhost:5001/node_modules/.vite/deps/axios.js?v=564a0fda:1616:7)
+    at Axios.request (http://localhost:5001/node_modules/.vite/deps/axios.js?v=564a0fda:2233:41)
+    at async fetchStores (http://localhost:5001/src/pages/TechnicianWizardPage.tsx:196:20)
+Console Error in Technician Wizard: Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+Console Error in Technician Wizard: AxiosError: Request failed with status code 500
+    at settle (http://localhost:5001/node_modules/.vite/deps/axios.js?v=564a0fda:1267:12)
+    at XMLHttpRequest.onloadend (http://localhost:5001/node_modules/.vite/deps/axios.js?v=564a0fda:1616:7)
+    at Axios.request (http://localhost:5001/node_modules/.vite/deps/axios.js?v=564a0fda:2233:41)
+    at async fetchReaders (http://localhost:5001/src/pages/TechnicianWizardPage.tsx:204:20)
+PAGE LOG: useWebSocket unmounting, disconnecting...
+  Γ£ÿ   6 [chromium] ΓÇ║ e2e\role-based-sidebar.spec.ts:3:3 ΓÇ║ Role Based Access Control (RBAC) - Sidebar Navigation ΓÇ║ Super Admin should see Network Config and Technician Wizard (7.0s)
+  Γ£ÿ   4 [chromium] ΓÇ║ e2e\auth.spec.ts:24:3 ΓÇ║ Authentication ΓÇ║ should display login page (7.1s)
+  Γ£ô   8 [chromium] ΓÇ║ e2e\mocked-comprehensive.spec.ts:148:3 ΓÇ║ Tagid RF Comprehensive Tests (Mocked) ΓÇ║ SUPER_ADMIN: User Management Flow (4.0s)
+PAGE LOG: [vite] connecting...
+PAGE LOG: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+PAGE LOG: --- App Version: 1.0.1 (Auth & URL Fixes) ---
+PAGE LOG: [vite] connected.
+PAGE LOG: Connecting to WS: ws://localhost:5001/ws/rfid
+PAGE LOG: useWebSocket unmounting, disconnecting...
+PAGE LOG: WebSocket connection to 'ws://localhost:5001/ws/rfid' failed: WebSocket is closed before the connection is established.
+PAGE LOG: Connecting to WS: ws://localhost:5001/ws/rfid
+PAGE LOG: WebSocket connection to 'ws://localhost:5001/ws/rfid' failed: Connection closed before receiving a handshake response
+PAGE LOG: WS Error: Event
+PAGE LOG: WS Closed: 1006 
+PAGE LOG: WS will attempt to reconnect in 3s...
+  Γ£ô  12 [chromium] ΓÇ║ e2e\mocked-comprehensive.spec.ts:190:3 ΓÇ║ Tagid RF Comprehensive Tests (Mocked) ΓÇ║ Role Switching: Super Admin to Network Admin (3.2s)
+  Γ£ô  14 [chromium] ΓÇ║ e2e\auth.spec.ts:41:3 ΓÇ║ Authentication ΓÇ║ should show validation on empty login submit (1.5s)
+PAGE LOG: [vite] connecting...
+PAGE LOG: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+PAGE LOG: --- App Version: 1.0.1 (Auth & URL Fixes) ---
+PAGE LOG: [vite] connected.
+  Γ£ô  16 [chromium] ΓÇ║ e2e\auth.spec.ts:57:3 ΓÇ║ Authentication ΓÇ║ should redirect unauthenticated users from protected routes (1.3s)
+PAGE LOG: [vite] connecting...
+  Γ£ÿ  11 [chromium] ΓÇ║ e2e\technician-wizard.spec.ts:22:3 ΓÇ║ Technician Wizard Flow ΓÇ║ Should complete the technician wizard steps successfully (6.1s)
+PAGE LOG: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+PAGE LOG: --- App Version: 1.0.1 (Auth & URL Fixes) ---
+PAGE LOG: Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+PAGE LOG: Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+PAGE LOG: [vite] connected.
+PAGE LOG: Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+PAGE LOG: Mock Alert: ╫⌐╫Æ╫Ö╫É╫ö ╫æ╫Ö╫ª╫Ö╫¿╫¬ ╫í╫á╫Ö╫ú
+  Γ£ô  17 [chromium] ΓÇ║ e2e\auth.spec.ts:65:3 ΓÇ║ Authentication ΓÇ║ RBAC: Customers should not see Reader Settings (1.6s)
+  Γ£ÿ  10 [chromium] ΓÇ║ e2e\bath-cart.spec.ts:32:3 ΓÇ║ Bath Cart and Customer Cart Flow ΓÇ║ Customer can view cart and interact with scanner (7.7s)
+  Γ£ÿ  13 [chromium] ΓÇ║ e2e\role-based-sidebar.spec.ts:23:3 ΓÇ║ Role Based Access Control (RBAC) - Sidebar Navigation ΓÇ║ Network Admin should see Network Config but NOT Technician Wizard (6.1s)
+  Γ£ÿ  18 [chromium] ΓÇ║ e2e\auth.spec.ts:87:3 ΓÇ║ Authentication ΓÇ║ RBAC: Sellers should not see Reader Settings (1.2s)
+  Γ£ÿ  15 [chromium] ΓÇ║ e2e\mocked-comprehensive.spec.ts:243:3 ΓÇ║ Tagid RF Comprehensive Tests (Mocked) ΓÇ║ NETWORK_ADMIN: Store Management Flow (7.7s)
+  Γ£ÿ  19 [chromium] ΓÇ║ e2e\auth.spec.ts:108:3 ΓÇ║ Authentication ΓÇ║ RBAC: Network Admins should see Reader Settings (1.7s)
+PAGE LOG: [vite] connecting...
+PAGE LOG: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+PAGE LOG: --- App Version: 1.0.1 (Auth & URL Fixes) ---
+PAGE LOG: [vite] connected.
+PAGE LOG: Connecting to WS: ws://localhost:5001/ws/rfid
+PAGE LOG: useWebSocket unmounting, disconnecting...
+PAGE LOG: WebSocket connection to 'ws://localhost:5001/ws/rfid' failed: WebSocket is closed before the connection is established.
+PAGE LOG: Connecting to WS: ws://localhost:5001/ws/rfid
+PAGE LOG: useWebSocket unmounting, disconnecting...
+PAGE LOG: WebSocket connection to 'ws://localhost:5001/ws/rfid' failed: WebSocket is closed before the connection is established.
+  Γ£ô  21 [chromium] ΓÇ║ e2e\mocked-comprehensive.spec.ts:308:3 ΓÇ║ Tagid RF Comprehensive Tests (Mocked) ΓÇ║ NETWORK_ADMIN: QR Generator (2.5s)
+PAGE LOG: [vite] connecting...
+PAGE LOG: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+PAGE LOG: --- App Version: 1.0.1 (Auth & URL Fixes) ---
+PAGE LOG: [vite] connected.
+  Γ£ÿ  20 [chromium] ΓÇ║ e2e\role-based-sidebar.spec.ts:45:3 ΓÇ║ Role Based Access Control (RBAC) - Sidebar Navigation ΓÇ║ Store Manager should NOT see Network Config or Technician Wizard (6.1s)
+  Γ£ô  22 [chromium] ΓÇ║ e2e\mocked-comprehensive.spec.ts:335:3 ΓÇ║ Tagid RF Comprehensive Tests (Mocked) ΓÇ║ Push Notifications: Button Text and Localization (1.9s)
+PAGE LOG: [vite] connecting...
+PAGE LOG: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+PAGE LOG: --- App Version: 1.0.1 (Auth & URL Fixes) ---
+PAGE LOG: [vite] connected.
+PAGE LOG: Connecting to WS: ws://localhost:5001/ws/rfid
+PAGE LOG: useWebSocket unmounting, disconnecting...
+PAGE LOG: WebSocket connection to 'ws://localhost:5001/ws/rfid' failed: WebSocket is closed before the connection is established.
+PAGE LOG: Connecting to WS: ws://localhost:5001/ws/rfid
+PAGE LOG: WebSocket connection to 'ws://localhost:5001/ws/rfid' failed: Connection closed before receiving a handshake response
+PAGE LOG: WS Error: Event
+PAGE LOG: WS Closed: 1006 
+PAGE LOG: WS will attempt to reconnect in 3s...
+  Γ£ô  23 [chromium] ΓÇ║ e2e\mocked-comprehensive.spec.ts:361:3 ΓÇ║ Tagid RF Comprehensive Tests (Mocked) ΓÇ║ Translation: Toggle Language and RTL (2.3s)
+PAGE LOG: [vite] connecting...
+PAGE LOG: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+PAGE LOG: --- App Version: 1.0.1 (Auth & URL Fixes) ---
+PAGE LOG: [vite] connected.
+PAGE LOG: [vite] connecting...
+PAGE LOG: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+PAGE LOG: --- App Version: 1.0.1 (Auth & URL Fixes) ---
+PAGE LOG: [vite] connected.
+  Γ£ô  24 [chromium] ΓÇ║ e2e\mocked-comprehensive.spec.ts:385:3 ΓÇ║ Tagid RF Comprehensive Tests (Mocked) ΓÇ║ Notifications: Navigation and UI (2.4s)
+PAGE LOG: [vite] connecting...
+PAGE LOG: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+PAGE LOG: --- App Version: 1.0.1 (Auth & URL Fixes) ---
+PAGE LOG: [vite] connected.
+PAGE LOG: Connecting to WS: ws://localhost:5001/ws/rfid
+PAGE LOG: useWebSocket unmounting, disconnecting...
+PAGE LOG: WebSocket connection to 'ws://localhost:5001/ws/rfid' failed: WebSocket is closed before the connection is established.
+PAGE LOG: Connecting to WS: ws://localhost:5001/ws/rfid
+PAGE LOG: useWebSocket unmounting, disconnecting...
+PAGE LOG: WebSocket connection to 'ws://localhost:5001/ws/rfid' failed: WebSocket is closed before the connection is established.
+  Γ£ô  25 [chromium] ΓÇ║ e2e\mocked-comprehensive.spec.ts:404:3 ΓÇ║ Tagid RF Comprehensive Tests (Mocked) ΓÇ║ STORE_MANAGER: Inventory and QR Generation (2.4s)
+PAGE LOG: [vite] connecting...
+PAGE LOG: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+PAGE LOG: --- App Version: 1.0.1 (Auth & URL Fixes) ---
+PAGE LOG: [vite] connected.
+PAGE LOG: Connecting to WS: ws://localhost:5001/ws/rfid
+PAGE LOG: useWebSocket unmounting, disconnecting...
+PAGE LOG: WebSocket connection to 'ws://localhost:5001/ws/rfid' failed: WebSocket is closed before the connection is established.
+PAGE LOG: Connecting to WS: ws://localhost:5001/ws/rfid
+PAGE LOG: useWebSocket unmounting, disconnecting...
+PAGE LOG: WebSocket connection to 'ws://localhost:5001/ws/rfid' failed: WebSocket is closed before the connection is established.
+  Γ£ÿ  26 [chromium] ΓÇ║ e2e\mocked-comprehensive.spec.ts:434:3 ΓÇ║ Tagid RF Comprehensive Tests (Mocked) ΓÇ║ SELLER: Scan Page Operations (2.2s)
+PAGE LOG: [vite] connecting...
+PAGE LOG: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+PAGE LOG: --- App Version: 1.0.1 (Auth & URL Fixes) ---
+PAGE LOG: [vite] connected.
+  Γ£ÿ  27 [chromium] ΓÇ║ e2e\mocked-comprehensive.spec.ts:460:3 ΓÇ║ Tagid RF Comprehensive Tests (Mocked) ΓÇ║ CUSTOMER: Full Checkout Flow (7.2s)
+
+
+  1) [chromium] ΓÇ║ e2e\auth.spec.ts:24:3 ΓÇ║ Authentication ΓÇ║ should display login page ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByPlaceholder(/email|╫É╫Ö╫₧╫Ö╫Ö╫£/i).or(getByLabel(/email|╫É╫Ö╫₧╫Ö╫Ö╫£/i))
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByPlaceholder(/email|╫É╫Ö╫₧╫Ö╫Ö╫£/i).or(getByLabel(/email|╫É╫Ö╫₧╫Ö╫Ö╫£/i))[22m
+
+
+      30 |         await expect(page.getByPlaceholder(/email|╫É╫Ö╫₧╫Ö╫Ö╫£/i).or(
+      31 |             page.getByLabel(/email|╫É╫Ö╫₧╫Ö╫Ö╫£/i)
+    > 32 |         )).toBeVisible();
+         |            ^
+      33 |
+      34 |         await expect(page.getByPlaceholder(/password|╫í╫Ö╫í╫₧╫ö/i).or(
+      35 |             page.getByLabel(/password|╫í╫Ö╫í╫₧╫ö/i)
+        at C:\Users\USER\Documents\Eliran\propagation-be\Tagid-RF\web\e2e\auth.spec.ts:32:12
+
+    attachment #1: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\auth-Authentication-should-display-login-page-chromium\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: test-results\auth-Authentication-should-display-login-page-chromium\error-context.md
+
+  2) [chromium] ΓÇ║ e2e\auth.spec.ts:87:3 ΓÇ║ Authentication ΓÇ║ RBAC: Sellers should not see Reader Settings 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeNull[2m()[22m
+
+    Received: [31m"Console Error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"[39m
+
+      12 |                 const text = msg.text();
+      13 |                 if (!text.includes('favicon.ico') && !text.includes('401 (Unauthorized)') && !text.includes('WebSocket')) {
+    > 14 |                     expect(`Console Error: ${text}`).toBeNull();
+         |                                                      ^
+      15 |                 }
+      16 |             }
+      17 |         });
+        at Page.<anonymous> (C:\Users\USER\Documents\Eliran\propagation-be\Tagid-RF\web\e2e\auth.spec.ts:14:54)
+
+    attachment #1: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\auth-Authentication-RBAC-S-c41ab-uld-not-see-Reader-Settings-chromium\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: test-results\auth-Authentication-RBAC-S-c41ab-uld-not-see-Reader-Settings-chromium\error-context.md
+
+  3) [chromium] ΓÇ║ e2e\auth.spec.ts:108:3 ΓÇ║ Authentication ΓÇ║ RBAC: Network Admins should see Reader Settings 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeNull[2m()[22m
+
+    Received: [31m"Console Error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"[39m
+
+      12 |                 const text = msg.text();
+      13 |                 if (!text.includes('favicon.ico') && !text.includes('401 (Unauthorized)') && !text.includes('WebSocket')) {
+    > 14 |                     expect(`Console Error: ${text}`).toBeNull();
+         |                                                      ^
+      15 |                 }
+      16 |             }
+      17 |         });
+        at Page.<anonymous> (C:\Users\USER\Documents\Eliran\propagation-be\Tagid-RF\web\e2e\auth.spec.ts:14:54)
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByRole('link', { name: /readers|╫º╫ò╫¿╫É╫Ö╫¥/i })
+    Expected: visible
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByRole('link', { name: /readers|╫º╫ò╫¿╫É╫Ö╫¥/i })[22m
+
+
+      108 |         // Ensure "Readers" menu item exists
+      109 |         const readerLink = page.getByRole('link', { name: /readers|╫º╫ò╫¿╫É╫Ö╫¥/i });
+    > 110 |         await expect(readerLink).toBeVisible();
+          |                                  ^
+      111 |
+      112 |         // Navigation should be successful
+      113 |         await page.goto('/reader-settings');
+        at C:\Users\USER\Documents\Eliran\propagation-be\Tagid-RF\web\e2e\auth.spec.ts:110:34
+
+    attachment #1: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\auth-Authentication-RBAC-N-92f0d--should-see-Reader-Settings-chromium\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: test-results\auth-Authentication-RBAC-N-92f0d--should-see-Reader-Settings-chromium\error-context.md
+
+  4) [chromium] ΓÇ║ e2e\bath-cart.spec.ts:18:3 ΓÇ║ Bath Cart and Customer Cart Flow ΓÇ║ Store Manager can view Bath Setup 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeNull[2m()[22m
+
+    Received: [31m"Console Error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"[39m
+
+       7 |                 const text = msg.text();
+       8 |                 if (!text.includes('favicon.ico') && !text.includes('401 (Unauthorized)') && !text.includes('WebSocket')) {
+    >  9 |                     expect(`Console Error: ${text}`).toBeNull();
+         |                                                      ^
+      10 |                 }
+      11 |             }
+      12 |         });
+        at Page.<anonymous> (C:\Users\USER\Documents\Eliran\propagation-be\Tagid-RF\web\e2e\bath-cart.spec.ts:9:54)
+
+    attachment #1: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\bath-cart-Bath-Cart-and-Cu-8fc59-Manager-can-view-Bath-Setup-chromium\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: test-results\bath-cart-Bath-Cart-and-Cu-8fc59-Manager-can-view-Bath-Setup-chromium\error-context.md
+
+  5) [chromium] ΓÇ║ e2e\bath-cart.spec.ts:32:3 ΓÇ║ Bath Cart and Customer Cart Flow ΓÇ║ Customer can view cart and interact with scanner 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText(/╫ö╫û╫á╫ö ╫Ö╫ô╫á╫Ö╫¬/i).or(locator('.material-symbols-outlined').filter({ hasText: 'photo_camera' })).first()
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText(/╫ö╫û╫á╫ö ╫Ö╫ô╫á╫Ö╫¬/i).or(locator('.material-symbols-outlined').filter({ hasText: 'photo_camera' })).first()[22m
+
+
+      46 |         // Look for camera permission error or manual input
+      47 |         const scannerText = page.getByText(/╫ö╫û╫á╫ö ╫Ö╫ô╫á╫Ö╫¬/i).or(page.locator('.material-symbols-outlined', { hasText: 'photo_camera' }));
+    > 48 |         await expect(scannerText.first()).toBeVisible();
+         |                                           ^
+      49 |     });
+      50 | });
+      51 |
+        at C:\Users\USER\Documents\Eliran\propagation-be\Tagid-RF\web\e2e\bath-cart.spec.ts:48:43
+
+    attachment #1: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\bath-cart-Bath-Cart-and-Cu-0f17e-t-and-interact-with-scanner-chromium\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: test-results\bath-cart-Bath-Cart-and-Cu-0f17e-t-and-interact-with-scanner-chromium\error-context.md
+
+  6) [chromium] ΓÇ║ e2e\mocked-comprehensive.spec.ts:243:3 ΓÇ║ Tagid RF Comprehensive Tests (Mocked) ΓÇ║ NETWORK_ADMIN: Store Management Flow 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeHidden[2m([22m[2m)[22m failed
+
+    Locator:  getByText('╫Ö╫ª╫Ö╫¿╫¬ ╫í╫á╫Ö╫ú ╫ù╫ô╫⌐')
+    Expected: hidden
+    Received: visible
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toBeHidden" with timeout 5000ms[22m
+    [2m  - waiting for getByText('╫Ö╫ª╫Ö╫¿╫¬ ╫í╫á╫Ö╫ú ╫ù╫ô╫⌐')[22m
+    [2m    9 ├ù locator resolved to <h2 class="sc-cNwwfj gYVPIG">╫Ö╫ª╫Ö╫¿╫¬ ╫í╫á╫Ö╫ú ╫ù╫ô╫⌐</h2>[22m
+    [2m      - unexpected value "visible"[22m
+
+
+      225 |
+      226 |         // Wait for modal to close
+    > 227 |         await expect(page.getByText('╫Ö╫ª╫Ö╫¿╫¬ ╫í╫á╫Ö╫ú ╫ù╫ô╫⌐')).toBeHidden();
+          |                                                        ^
+      228 |
+      229 |         // Check for visibility in the stores grid (using the h3 StoreName role)
+      230 |         await expect(page.getByRole('heading', { name: 'New Test Store' })).toBeVisible({ timeout: 10000 });
+        at C:\Users\USER\Documents\Eliran\propagation-be\Tagid-RF\web\e2e\mocked-comprehensive.spec.ts:227:56
+
+    attachment #1: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\mocked-comprehensive-Tagid-64fd8-ADMIN-Store-Management-Flow-chromium\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: test-results\mocked-comprehensive-Tagid-64fd8-ADMIN-Store-Management-Flow-chromium\error-context.md
+
+  7) [chromium] ΓÇ║ e2e\mocked-comprehensive.spec.ts:434:3 ΓÇ║ Tagid RF Comprehensive Tests (Mocked) ΓÇ║ SELLER: Scan Page Operations 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText(/╫í╫¿╫ò╫º/)
+    Expected: visible
+    Error: strict mode violation: getByText(/╫í╫¿╫ò╫º/) resolved to 4 elements:
+        1) <p class="sc-iFkQOo kKLoor">╫í╫¿╫ò╫º ╫₧╫ò╫ª╫¿╫Ö╫¥ ╫ò╫ö╫ò╫í╫ú ╫£╫ó╫Æ╫£╫ö</p> aka getByText('╫í╫¿╫ò╫º ╫₧╫ò╫ª╫¿╫Ö╫¥ ╫ò╫ö╫ò╫í╫ú ╫£╫ó╫Æ╫£╫ö')
+        2) <button class="sc-lcVlPe eUcAOz">ΓÇª</button> aka getByRole('button', { name: 'qr_code_scanner' })
+        3) <p>╫í╫¿╫ò╫º ╫É╫¬ ╫º╫ò╫ô ╫ö-QR ╫⌐╫£ ╫ö╫É╫₧╫æ╫ÿ ╫É╫ò ╫æ╫¿╫º╫ò╫ô ╫⌐╫£ ╫₧╫ò╫ª╫¿ ╫æ╫ò╫ô╫ô</p> aka getByText('╫í╫¿╫ò╫º ╫É╫¬ ╫º╫ò╫ô ╫ö-QR')
+        4) <p>╫í╫¿╫ò╫º ╫₧╫ò╫ª╫¿╫Ö╫¥ ╫¢╫ô╫Ö ╫£╫ö╫ò╫í╫Ö╫ú ╫£╫ó╫Æ╫£╫ö</p> aka getByText('╫í╫¿╫ò╫º ╫₧╫ò╫ª╫¿╫Ö╫¥ ╫¢╫ô╫Ö ╫£╫ö╫ò╫í╫Ö╫ú ╫£╫ó╫Æ╫£╫ö')
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText(/╫í╫¿╫ò╫º/)[22m
+
+
+      342 |         // Seller should have access to Scan
+      343 |         await page.getByText('╫í╫¿╫Ö╫º╫ö').first().click();
+    > 344 |         await expect(page.getByText(/╫í╫¿╫ò╫º/)).toBeVisible();
+          |                                              ^
+      345 |     });
+      346 |
+      347 |     // 3.5 CUSTOMER Tests
+        at C:\Users\USER\Documents\Eliran\propagation-be\Tagid-RF\web\e2e\mocked-comprehensive.spec.ts:344:46
+
+    attachment #1: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\mocked-comprehensive-Tagid-11697-SELLER-Scan-Page-Operations-chromium\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: test-results\mocked-comprehensive-Tagid-11697-SELLER-Scan-Page-Operations-chromium\error-context.md
+
+  8) [chromium] ΓÇ║ e2e\mocked-comprehensive.spec.ts:460:3 ΓÇ║ Tagid RF Comprehensive Tests (Mocked) ΓÇ║ CUSTOMER: Full Checkout Flow 
+
+    Error: [2mexpect([22m[31mpage[39m[2m).[22mtoHaveURL[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Expected pattern: [32m/.*\/scan/[39m
+    Received string:  [31m"http://localhost:5001/customer-cart"[39m
+    Timeout: 5000ms
+
+    Call log:
+    [2m  - Expect "toHaveURL" with timeout 5000ms[22m
+    [2m    9 ├ù unexpected value "http://localhost:5001/customer-cart"[22m
+
+
+      369 |         // Scan item
+      370 |         await page.getByText('╫í╫¿╫Ö╫º╫ö').first().click();
+    > 371 |         await expect(page).toHaveURL(/.*\/scan/);
+          |                            ^
+      372 |
+      373 |         // Navigate to Cart - Use direct href locator as text matching can be brittle with icons
+      374 |         await page.locator('a[href="/customer-cart"]').first().click();
+        at C:\Users\USER\Documents\Eliran\propagation-be\Tagid-RF\web\e2e\mocked-comprehensive.spec.ts:371:28
+
+    attachment #1: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\mocked-comprehensive-Tagid-d8365-CUSTOMER-Full-Checkout-Flow-chromium\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: test-results\mocked-comprehensive-Tagid-d8365-CUSTOMER-Full-Checkout-Flow-chromium\error-context.md
+
+  9) [chromium] ΓÇ║ e2e\push-notification.spec.ts:3:3 ΓÇ║ Push Notifications ΓÇ║ Should fetch VAPID public key without 500 error 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m200[39m
+    Received: [31m500[39m
+
+      44 |
+      45 |         // Verify the backend returned 200 OK and not 500 Internal Server Error
+    > 46 |         expect(vapidResponse.status()).toBe(200);
+         |                                        ^
+      47 |
+      48 |         // Additionally, verify there are no Axios 500 errors in the console matching the user's issue
+      49 |         const has500Error = consoleErrors.some(err => err.includes('status code 500'));
+        at C:\Users\USER\Documents\Eliran\propagation-be\Tagid-RF\web\e2e\push-notification.spec.ts:46:40
+
+    attachment #1: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\push-notification-Push-Not-58290-ublic-key-without-500-error-chromium\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: test-results\push-notification-Push-Not-58290-ublic-key-without-500-error-chromium\error-context.md
+
+  10) [chromium] ΓÇ║ e2e\role-based-sidebar.spec.ts:3:3 ΓÇ║ Role Based Access Control (RBAC) - Sidebar Navigation ΓÇ║ Super Admin should see Network Config and Technician Wizard 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByRole('link', { name: /╫ö╫Æ╫ô╫¿╫ò╫¬ ╫¿╫⌐╫¬/i })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByRole('link', { name: /╫ö╫Æ╫ô╫¿╫ò╫¬ ╫¿╫⌐╫¬/i })[22m
+
+
+      14 |         // Super Admin tools
+      15 |         const adminSettingsLink = page.getByRole('link', { name: /╫ö╫Æ╫ô╫¿╫ò╫¬ ╫¿╫⌐╫¬/i });
+    > 16 |         await expect(adminSettingsLink).toBeVisible();
+         |                                         ^
+      17 |
+      18 |         const technicianWizardLink = page.getByRole('link', { name: /╫É╫⌐╫ú ╫ö╫¬╫º╫á╫¬ ╫ÿ╫¢╫á╫É╫Ö/i });
+      19 |         await expect(technicianWizardLink).toBeVisible();
+        at C:\Users\USER\Documents\Eliran\propagation-be\Tagid-RF\web\e2e\role-based-sidebar.spec.ts:16:41
+
+    attachment #1: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\role-based-sidebar-Role-Ba-89155-onfig-and-Technician-Wizard-chromium\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: test-results\role-based-sidebar-Role-Ba-89155-onfig-and-Technician-Wizard-chromium\error-context.md
+
+  11) [chromium] ΓÇ║ e2e\role-based-sidebar.spec.ts:23:3 ΓÇ║ Role Based Access Control (RBAC) - Sidebar Navigation ΓÇ║ Network Admin should see Network Config but NOT Technician Wizard 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByRole('link', { name: /╫ö╫Æ╫ô╫¿╫ò╫¬ ╫¿╫⌐╫¬/i })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByRole('link', { name: /╫ö╫Æ╫ô╫¿╫ò╫¬ ╫¿╫⌐╫¬/i })[22m
+
+
+      31 |         // Network Config should be visible
+      32 |         const adminSettingsLink = page.getByRole('link', { name: /╫ö╫Æ╫ô╫¿╫ò╫¬ ╫¿╫⌐╫¬/i });
+    > 33 |         await expect(adminSettingsLink).toBeVisible();
+         |                                         ^
+      34 |
+      35 |         // Technician Wizard should NOT be visible
+      36 |         const technicianWizardLink = page.getByRole('link', { name: /╫É╫⌐╫ú ╫ö╫¬╫º╫á╫¬ ╫ÿ╫¢╫á╫É╫Ö/i });
+        at C:\Users\USER\Documents\Eliran\propagation-be\Tagid-RF\web\e2e\role-based-sidebar.spec.ts:33:41
+
+    attachment #1: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\role-based-sidebar-Role-Ba-3ce53-g-but-NOT-Technician-Wizard-chromium\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: test-results\role-based-sidebar-Role-Ba-3ce53-g-but-NOT-Technician-Wizard-chromium\error-context.md
+
+  12) [chromium] ΓÇ║ e2e\role-based-sidebar.spec.ts:45:3 ΓÇ║ Role Based Access Control (RBAC) - Sidebar Navigation ΓÇ║ Store Manager should NOT see Network Config or Technician Wizard 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByRole('link', { name: /╫ö╫Æ╫ô╫¿╫ò╫¬ ╫ù╫á╫ò╫¬/i })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByRole('link', { name: /╫ö╫Æ╫ô╫¿╫ò╫¬ ╫ù╫á╫ò╫¬/i })[22m
+
+
+      56 |         // But store settings should be visible
+      57 |         const storeSettingsLink = page.getByRole('link', { name: /╫ö╫Æ╫ô╫¿╫ò╫¬ ╫ù╫á╫ò╫¬/i });
+    > 58 |         await expect(storeSettingsLink).toBeVisible();
+         |                                         ^
+      59 |     });
+      60 | });
+      61 |
+        at C:\Users\USER\Documents\Eliran\propagation-be\Tagid-RF\web\e2e\role-based-sidebar.spec.ts:58:41
+
+    attachment #1: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\role-based-sidebar-Role-Ba-f6c1b-Config-or-Technician-Wizard-chromium\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: test-results\role-based-sidebar-Role-Ba-f6c1b-Config-or-Technician-Wizard-chromium\error-context.md
+
+  13) [chromium] ΓÇ║ e2e\technician-wizard.spec.ts:22:3 ΓÇ║ Technician Wizard Flow ΓÇ║ Should complete the technician wizard steps successfully 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByRole('heading', { name: /╫É╫⌐╫ú ╫ö╫¬╫º╫á╫¬/i })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByRole('heading', { name: /╫É╫⌐╫ú ╫ö╫¬╫º╫á╫¬/i })[22m
+
+
+      26 |
+      27 |         // Check header
+    > 28 |         await expect(page.getByRole('heading', { name: /╫É╫⌐╫ú ╫ö╫¬╫º╫á╫¬/i })).toBeVisible();
+         |                                                                         ^
+      29 |
+      30 |         // Step 1: Select Store
+      31 |         await expect(page.getByText(/╫æ╫ù╫¿ ╫ù╫á╫ò╫¬ ╫£╫ö╫¬╫º╫á╫ö/i)).toBeVisible();
+        at C:\Users\USER\Documents\Eliran\propagation-be\Tagid-RF\web\e2e\technician-wizard.spec.ts:28:73
+
+    attachment #1: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\technician-wizard-Technici-63903-n-wizard-steps-successfully-chromium\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: test-results\technician-wizard-Technici-63903-n-wizard-steps-successfully-chromium\error-context.md
+
+  13 failed
+    [chromium] ΓÇ║ e2e\auth.spec.ts:24:3 ΓÇ║ Authentication ΓÇ║ should display login page ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    [chromium] ΓÇ║ e2e\auth.spec.ts:87:3 ΓÇ║ Authentication ΓÇ║ RBAC: Sellers should not see Reader Settings 
+    [chromium] ΓÇ║ e2e\auth.spec.ts:108:3 ΓÇ║ Authentication ΓÇ║ RBAC: Network Admins should see Reader Settings 
+    [chromium] ΓÇ║ e2e\bath-cart.spec.ts:18:3 ΓÇ║ Bath Cart and Customer Cart Flow ΓÇ║ Store Manager can view Bath Setup 
+    [chromium] ΓÇ║ e2e\bath-cart.spec.ts:32:3 ΓÇ║ Bath Cart and Customer Cart Flow ΓÇ║ Customer can view cart and interact with scanner 
+    [chromium] ΓÇ║ e2e\mocked-comprehensive.spec.ts:243:3 ΓÇ║ Tagid RF Comprehensive Tests (Mocked) ΓÇ║ NETWORK_ADMIN: Store Management Flow 
+    [chromium] ΓÇ║ e2e\mocked-comprehensive.spec.ts:434:3 ΓÇ║ Tagid RF Comprehensive Tests (Mocked) ΓÇ║ SELLER: Scan Page Operations 
+    [chromium] ΓÇ║ e2e\mocked-comprehensive.spec.ts:460:3 ΓÇ║ Tagid RF Comprehensive Tests (Mocked) ΓÇ║ CUSTOMER: Full Checkout Flow 
+    [chromium] ΓÇ║ e2e\push-notification.spec.ts:3:3 ΓÇ║ Push Notifications ΓÇ║ Should fetch VAPID public key without 500 error 
+    [chromium] ΓÇ║ e2e\role-based-sidebar.spec.ts:3:3 ΓÇ║ Role Based Access Control (RBAC) - Sidebar Navigation ΓÇ║ Super Admin should see Network Config and Technician Wizard 
+    [chromium] ΓÇ║ e2e\role-based-sidebar.spec.ts:23:3 ΓÇ║ Role Based Access Control (RBAC) - Sidebar Navigation ΓÇ║ Network Admin should see Network Config but NOT Technician Wizard 
+    [chromium] ΓÇ║ e2e\role-based-sidebar.spec.ts:45:3 ΓÇ║ Role Based Access Control (RBAC) - Sidebar Navigation ΓÇ║ Store Manager should NOT see Network Config or Technician Wizard 
+    [chromium] ΓÇ║ e2e\technician-wizard.spec.ts:22:3 ΓÇ║ Technician Wizard Flow ΓÇ║ Should complete the technician wizard steps successfully 
+  14 passed (47.8s)
+
+To open last HTML report run:
+[36m[39m
+[36m  npx playwright show-report[39m
+[36m[39m

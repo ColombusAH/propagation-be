@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import styled from 'styled-components';
-import { QRCodeSVG } from 'qrcode.react';
 import { Layout } from '@/components/Layout';
 import { useAuth } from '@/contexts/AuthContext';
 import { theme } from '@/styles/theme';
+import axios from 'axios';
+
+const API_URL = import.meta.env.VITE_API_URL || '/api/v1';
 
 const Container = styled.div`
   padding: ${theme.spacing.xl};
@@ -16,29 +18,25 @@ const Container = styled.div`
 
 const Header = styled.div`
   margin-bottom: ${theme.spacing.xl};
-  background: linear-gradient(135deg, ${theme.colors.primary} 0%, ${theme.colors.primaryDark} 100%);
+  background: ${theme.colors.surface};
   padding: ${theme.spacing.xl};
   border-radius: ${theme.borderRadius.xl};
-  box-shadow: ${theme.shadows.lg};
-  border-right: 10px solid ${theme.colors.primaryDark};
-  color: white;
+  box-shadow: ${theme.shadows.sm};
+  border: 1px solid ${theme.colors.border};
   animation: ${theme.animations.slideUp};
-
-  h1, p {
-    color: white;
-  }
 `;
 
 const Title = styled.h1`
   font-size: ${theme.typography.fontSize['3xl']};
   font-weight: ${theme.typography.fontWeight.bold};
+  color: ${theme.colors.text};
   margin: 0;
   line-height: 1.2;
 `;
 
 const Subtitle = styled.p`
+  color: ${theme.colors.textSecondary};
   margin: ${theme.spacing.sm} 0 0 0;
-  opacity: 0.9;
 `;
 
 const Grid = styled.div`
@@ -280,82 +278,114 @@ const InfoBox = styled.div`
 `;
 
 interface Reader {
-    id: string;
-    name: string;
-    ip: string;
-    port: number;
-    type: 'gate' | 'bath' | 'handheld';
-    bathName?: string;
-    bathQrCode?: string;
+  id: string;
+  name: string;
+  ip_address: string;
+  type: string;
+  status: string;
+  bathName?: string;
+  qr_code?: string;
+  qr_data?: string;
 }
 
 export function BathSetupPage() {
-    const { userRole } = useAuth();
-    const [readers, setReaders] = useState<Reader[]>([]);
-    const [selectedReader, setSelectedReader] = useState<Reader | null>(null);
-    const [bathName, setBathName] = useState('');
+  const { userRole } = useAuth();
+  const [readers, setReaders] = useState<Reader[]>([]);
+  const [selectedReader, setSelectedReader] = useState<Reader | null>(null);
+  const [bathName, setBathName] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
 
-    const isManager = userRole && ['SUPER_ADMIN', 'NETWORK_ADMIN', 'STORE_MANAGER'].includes(userRole);
+  const isManager = userRole && ['SUPER_ADMIN', 'NETWORK_ADMIN', 'STORE_MANAGER'].includes(userRole);
 
-    if (!isManager) {
-        return (
-            <Layout>
-                <Container>
-                    <Card>
-                        <CardTitle>אין גישה</CardTitle>
-                        <p>עמוד זה זמין רק למנהלים</p>
-                    </Card>
-                </Container>
-            </Layout>
-        );
+  useEffect(() => {
+    const fetchReaders = async () => {
+      try {
+        const response = await axios.get(`${API_URL}/readers`);
+        const loadedReaders = response.data.map((r: Reader) => ({
+          ...r,
+          bathName: r.type === 'BATH' ? r.name : undefined
+        }));
+        setReaders(loadedReaders);
+      } catch (error) {
+        console.error('Failed to load readers', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    if (isManager) {
+      fetchReaders();
     }
+  }, [isManager]);
 
-    const handleSelectReader = (reader: Reader) => {
-        setSelectedReader(reader);
-        setBathName(reader.bathName || '');
-    };
+  if (!isManager) {
+    return (
+      <Layout>
+        <Container>
+          <Card>
+            <CardTitle>אין גישה</CardTitle>
+            <p>עמוד זה זמין רק למנהלים</p>
+          </Card>
+        </Container>
+      </Layout>
+    );
+  }
 
-    const generateBathQR = (): string => {
-        const timestamp = Date.now();
-        const bathId = selectedReader?.id || 'unknown';
-        return `BATH-${bathId}-${timestamp.toString(36).toUpperCase()}`;
-    };
+  const handleSelectReader = (reader: Reader) => {
+    setSelectedReader(reader);
+    setBathName(reader.bathName || '');
+  };
 
-    const handleSave = () => {
-        if (!selectedReader || !bathName.trim()) return;
+  const handleSave = async () => {
+    if (!selectedReader || !bathName.trim()) return;
 
-        const qrCode = generateBathQR();
+    try {
+      const response = await axios.put(`${API_URL}/readers/${selectedReader.id}/set-bath`, {
+        name: bathName.trim()
+      });
 
-        setReaders(prev => prev.map(r =>
-            r.id === selectedReader.id
-                ? {
-                    ...r,
-                    type: 'bath' as const,
-                    bathName: bathName.trim(),
-                    bathQrCode: qrCode,
-                }
-                : r
-        ));
+      const { qr_code, qr_data } = response.data;
 
-        setSelectedReader(prev => prev ? {
-            ...prev,
-            type: 'bath',
+      setReaders(prev => prev.map(r =>
+        r.id === selectedReader.id
+          ? {
+            ...r,
+            type: 'BATH',
+            name: bathName.trim(),
             bathName: bathName.trim(),
-            bathQrCode: qrCode,
-        } : null);
-    };
+            qr_code: qr_code,
+            qr_data: qr_data,
+          }
+          : r
+      ));
 
-    const handlePrint = () => {
-        if (!selectedReader?.bathQrCode) return;
+      setSelectedReader(prev => prev ? {
+        ...prev,
+        type: 'BATH',
+        name: bathName.trim(),
+        bathName: bathName.trim(),
+        qr_code: qr_code,
+        qr_data: qr_data,
+      } : null);
 
-        const printWindow = window.open('', '_blank');
-        if (!printWindow) return;
+      alert('קורא הוגדר כאמבט בהצלחה!');
+    } catch (error) {
+      console.error('Failed to set bath', error);
+      alert('שגיאה בהגדרת אמבט');
+    }
+  };
 
-        printWindow.document.write(`
+  const handlePrint = () => {
+    if (!selectedReader?.qr_code) return;
+
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) return;
+
+    printWindow.document.write(`
       <!DOCTYPE html>
       <html dir="rtl" lang="he">
       <head>
-        <title>QR Code - ${selectedReader.bathName}</title>
+        <title>QR Code - ${selectedReader.bathName || selectedReader.name}</title>
         <style>
           body {
             font-family: 'Heebo', sans-serif;
@@ -385,6 +415,10 @@ export function BathSetupPage() {
             color: #666;
             margin-top: 15px;
           }
+          img {
+            max-width: 250px;
+            height: auto;
+          }
           @media print {
             body { margin: 0; }
           }
@@ -392,165 +426,160 @@ export function BathSetupPage() {
       </head>
       <body>
         <div class="qr-container">
-          <div class="title">${selectedReader.bathName}</div>
-          <svg id="qr"></svg>
+          <div class="title">${selectedReader.bathName || selectedReader.name}</div>
+          <img src="${selectedReader.qr_code}" alt="QR" />
           <div class="subtitle">סרוק כדי להתחיל קניות</div>
         </div>
-        <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
         <script>
-          QRCode.toDataURL('${selectedReader.bathQrCode}', { width: 250 }, function(err, url) {
-            const img = document.createElement('img');
-            img.src = url;
-            img.style.width = '250px';
-            document.getElementById('qr').replaceWith(img);
+          window.onload = () => {
             setTimeout(() => window.print(), 500);
-          });
+          };
         </script>
       </body>
       </html>
     `);
-        printWindow.document.close();
-    };
+    printWindow.document.close();
+  };
 
-    const getReaderTypeLabel = (type: string) => {
-        switch (type) {
-            case 'gate': return 'שער יציאה';
-            case 'bath': return 'אמבט קניות';
-            case 'handheld': return 'נייד';
-            default: return type;
-        }
-    };
+  const getReaderTypeLabel = (type: string) => {
+    switch (type) {
+      case 'GATE': return 'שער יציאה';
+      case 'BATH': return 'אמבט קניות';
+      case 'handheld': return 'נייד';
+      default: return type;
+    }
+  };
 
-    return (
-        <Layout>
-            <Container>
-                <Header>
-                    <Title>הגדרת אמבט קניות</Title>
-                    <Subtitle>הגדר קורא RFID כאמבט קניות וקבל QR לזיהוי</Subtitle>
-                </Header>
+  return (
+    <Layout>
+      <Container>
+        <Header>
+          <Title>הגדרת אמבט קניות</Title>
+          <Subtitle>הגדר קורא RFID כאמבט קניות וקבל QR לזיהוי</Subtitle>
+        </Header>
 
-                <Grid>
-                    <Card>
-                        <CardTitle>
-                            <span className="material-symbols-outlined">router</span>
-                            קוראים זמינים
-                        </CardTitle>
+        <Grid>
+          <Card>
+            <CardTitle>
+              <span className="material-symbols-outlined">router</span>
+              קוראים זמינים
+            </CardTitle>
 
-                        <InfoBox>
-                            <span className="material-symbols-outlined">info</span>
-                            <span>
-                                אמבט קניות הוא קורא RFID שמשמש לסריקה אוטומטית של מוצרים בזמן שהלקוח מניח אותם בסל.
-                                בחר קורא והגדר אותו כאמבט.
-                            </span>
-                        </InfoBox>
+            <InfoBox>
+              <span className="material-symbols-outlined">info</span>
+              <span>
+                אמבט קניות הוא קורא RFID שמשמש לסריקה אוטומטית של מוצרים בזמן שהלקוח מניח אותם בסל.
+                בחר קורא והגדר אותו כאמבט.
+              </span>
+            </InfoBox>
 
-                        <ReadersList>
-                            {readers.length === 0 ? (
-                                <EmptyState>
-                                    <span className="material-symbols-outlined">wifi_off</span>
-                                    <p>לא נמצאו קוראים</p>
-                                    <p style={{ fontSize: theme.typography.fontSize.sm }}>הוסף קוראים בהגדרות המערכת</p>
-                                </EmptyState>
-                            ) : (
-                                readers.map(reader => (
-                                    <ReaderItem
-                                        key={reader.id}
-                                        $selected={selectedReader?.id === reader.id}
-                                        $isBath={reader.type === 'bath'}
-                                        onClick={() => handleSelectReader(reader)}
-                                    >
-                                        <ReaderInfo>
-                                            <ReaderName>{reader.name}</ReaderName>
-                                            <ReaderMeta>
-                                                {reader.ip}:{reader.port}
-                                                {reader.bathName && ` | ${reader.bathName}`}
-                                            </ReaderMeta>
-                                        </ReaderInfo>
-                                        <ReaderStatus $isBath={reader.type === 'bath'}>
-                                            {getReaderTypeLabel(reader.type)}
-                                        </ReaderStatus>
-                                    </ReaderItem>
-                                ))
-                            )}
-                        </ReadersList>
-                    </Card>
+            <ReadersList>
+              {isLoading ? (
+                <div style={{ textAlign: 'center', padding: theme.spacing.xl }}>טוען קוראים...</div>
+              ) : readers.length === 0 ? (
+                <EmptyState>
+                  <span className="material-symbols-outlined">wifi_off</span>
+                  <p>לא נמצאו קוראים</p>
+                  <p style={{ fontSize: theme.typography.fontSize.sm }}>הוסף קוראים בהגדרות המערכת</p>
+                </EmptyState>
+              ) : (
+                readers.map(reader => (
+                  <ReaderItem
+                    key={reader.id}
+                    $selected={selectedReader?.id === reader.id}
+                    $isBath={reader.type === 'BATH'}
+                    onClick={() => handleSelectReader(reader)}
+                  >
+                    <ReaderInfo>
+                      <ReaderName>{reader.name}</ReaderName>
+                      <ReaderMeta>
+                        {reader.ip_address}
+                        {reader.bathName && ` | ${reader.bathName}`}
+                      </ReaderMeta>
+                    </ReaderInfo>
+                    <ReaderStatus $isBath={reader.type === 'BATH'}>
+                      {getReaderTypeLabel(reader.type)}
+                    </ReaderStatus>
+                  </ReaderItem>
+                ))
+              )}
+            </ReadersList>
+          </Card>
 
-                    <Card>
-                        <CardTitle>
-                            <span className="material-symbols-outlined">shopping_basket</span>
-                            הגדרות אמבט
-                        </CardTitle>
+          <Card>
+            <CardTitle>
+              <span className="material-symbols-outlined">shopping_basket</span>
+              הגדרות אמבט
+            </CardTitle>
 
-                        {selectedReader ? (
-                            <>
-                                <div style={{
-                                    background: `${theme.colors.primary}10`,
-                                    padding: theme.spacing.md,
-                                    borderRadius: theme.borderRadius.lg,
-                                    marginBottom: theme.spacing.lg,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: theme.spacing.sm,
-                                }}>
-                                    <span className="material-symbols-outlined" style={{ color: theme.colors.primary }}>router</span>
-                                    <span style={{ fontWeight: 500 }}>{selectedReader.name}</span>
-                                    <span style={{ color: theme.colors.textMuted, fontSize: theme.typography.fontSize.sm }}>
-                                        ({selectedReader.ip})
-                                    </span>
-                                </div>
+            {selectedReader ? (
+              <>
+                <div style={{
+                  background: `${theme.colors.primary}10`,
+                  padding: theme.spacing.md,
+                  borderRadius: theme.borderRadius.lg,
+                  marginBottom: theme.spacing.lg,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: theme.spacing.sm,
+                }}>
+                  <span className="material-symbols-outlined" style={{ color: theme.colors.primary }}>router</span>
+                  <span style={{ fontWeight: 500 }}>{selectedReader.name}</span>
+                  <span style={{ color: theme.colors.textMuted, fontSize: theme.typography.fontSize.sm }}>
+                    ({selectedReader.ip_address})
+                  </span>
+                </div>
 
-                                <FormGroup>
-                                    <Label>שם האמבט *</Label>
-                                    <Input
-                                        type="text"
-                                        placeholder='לדוגמה: אמבט קופה 1'
-                                        value={bathName}
-                                        onChange={(e) => setBathName(e.target.value)}
-                                    />
-                                </FormGroup>
+                <FormGroup>
+                  <Label>שם האמבט *</Label>
+                  <Input
+                    type="text"
+                    placeholder='לדוגמה: אמבט קופה 1'
+                    value={bathName}
+                    onChange={(e) => setBathName(e.target.value)}
+                  />
+                </FormGroup>
 
-                                <SaveButton
-                                    onClick={handleSave}
-                                    disabled={!bathName.trim()}
-                                >
-                                    <span className="material-symbols-outlined">save</span>
-                                    הגדר כאמבט קניות
-                                </SaveButton>
+                <SaveButton
+                  onClick={handleSave}
+                  disabled={!bathName.trim()}
+                >
+                  <span className="material-symbols-outlined">save</span>
+                  הגדר כאמבט קניות
+                </SaveButton>
 
-                                {selectedReader.bathQrCode && (
-                                    <QRSection>
-                                        <QRContainer>
-                                            <QRCodeSVG
-                                                value={selectedReader.bathQrCode}
-                                                size={200}
-                                                level="H"
-                                                includeMargin
-                                                fgColor="#1E40AF"
-                                            />
-                                            <QRLabel>{selectedReader.bathName}</QRLabel>
-                                        </QRContainer>
+                {selectedReader.qr_code && (
+                  <QRSection>
+                    <QRContainer>
+                      <img
+                        src={selectedReader.qr_code}
+                        alt="QR Code"
+                        style={{ width: 200, height: 200 }}
+                      />
+                      <QRLabel>{selectedReader.bathName || selectedReader.name}</QRLabel>
+                    </QRContainer>
 
-                                        <PrintButton onClick={handlePrint}>
-                                            <span className="material-symbols-outlined">print</span>
-                                            הדפס QR לאמבט
-                                        </PrintButton>
+                    <PrintButton onClick={handlePrint}>
+                      <span className="material-symbols-outlined">print</span>
+                      הדפס QR לאמבט
+                    </PrintButton>
 
-                                        <p style={{ textAlign: 'center', fontSize: theme.typography.fontSize.sm, color: theme.colors.textMuted }}>
-                                            הדבק את קוד ה-QR ליד האמבט כדי שלקוחות יוכלו לסרוק ולהתחיל קניות
-                                        </p>
-                                    </QRSection>
-                                )}
-                            </>
-                        ) : (
-                            <NoSelection>
-                                <span className="material-symbols-outlined">shopping_basket</span>
-                                <p style={{ fontSize: theme.typography.fontSize.lg, fontWeight: 500 }}>בחר קורא מהרשימה</p>
-                                <p>לאחר בחירת קורא, תוכל להגדיר אותו כאמבט קניות</p>
-                            </NoSelection>
-                        )}
-                    </Card>
-                </Grid>
-            </Container>
-        </Layout>
-    );
+                    <p style={{ textAlign: 'center', fontSize: theme.typography.fontSize.sm, color: theme.colors.textMuted }}>
+                      הדבק את קוד ה-QR ליד האמבט כדי שלקוחות יוכלו לסרוק ולהתחיל קניות
+                    </p>
+                  </QRSection>
+                )}
+              </>
+            ) : (
+              <NoSelection>
+                <span className="material-symbols-outlined">shopping_basket</span>
+                <p style={{ fontSize: theme.typography.fontSize.lg, fontWeight: 500 }}>בחר קורא מהרשימה</p>
+                <p>לאחר בחירת קורא, תוכל להגדיר אותו כאמבט קניות</p>
+              </NoSelection>
+            )}
+          </Card>
+        </Grid>
+      </Container>
+    </Layout>
+  );
 }

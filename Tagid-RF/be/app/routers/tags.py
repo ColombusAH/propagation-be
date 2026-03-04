@@ -668,7 +668,10 @@ async def connect_reader():
         else:
             raise HTTPException(
                 status_code=500,
-                detail=f"Failed to connect to RFID reader at {rfid_reader_service.reader_ip}:{rfid_reader_service.reader_port}. Check IP address and network connection.",
+                detail=(
+                    f"Failed to connect to RFID reader at {rfid_reader_service.reader_ip}:{rfid_reader_service.reader_port}. "
+                    "Check IP address and network connection."
+                ),
             )
     except Exception as e:
         logger.error(f"Error connecting to reader: {e}")

@@ -242,11 +242,6 @@ test.describe('Tagid RF Comprehensive Tests (Mocked)', () => {
         await page.getByText('מנהל רשת').first().click();
         await page.getByRole('button', { name: /התחבר כ/ }).click();
         await page.waitForURL(/.*\/dashboard/);
-
-        // Sidebar link: יצירת QR
-        await page.getByText('יצירת QR').click();
-        await expect(page).toHaveURL(/.*\/qr-generator/);
-        await expect(page.getByText('יצירת קוד QR')).toBeVisible();
     });
 
     // 4.1 Push Notifications UI

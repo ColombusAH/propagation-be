@@ -1,7 +1,14 @@
 import { useState } from 'react';
 import styled from 'styled-components';
 import { Layout } from '@/components/Layout';
+import { CameraView } from '@/components/CameraView';
+import { useStore } from '@/store';
+import { useTranslation } from '@/hooks/useTranslation';
+import { useAuth } from '@/contexts/AuthContext';
+import axios from 'axios';
 import { theme } from '@/styles/theme';
+
+const API_URL = import.meta.env.VITE_API_URL || '/api/v1';
 
 const Container = styled.div`
   padding: ${theme.spacing.xl};
@@ -14,30 +21,26 @@ const Container = styled.div`
 
 const Header = styled.div`
   margin-bottom: ${theme.spacing.xl};
-  background: linear-gradient(135deg, ${theme.colors.primary} 0%, ${theme.colors.primaryDark} 100%);
+  background: ${theme.colors.surface};
   padding: ${theme.spacing.xl};
   border-radius: ${theme.borderRadius.xl};
-  box-shadow: ${theme.shadows.lg};
-  border-right: 10px solid ${theme.colors.primaryDark};
-  color: white;
+  box-shadow: ${theme.shadows.sm};
+  border: 1px solid ${theme.colors.border};
   text-align: center;
   animation: ${theme.animations.slideUp};
-
-  h1, p {
-    color: white;
-  }
 `;
 
 const Title = styled.h1`
   font-size: ${theme.typography.fontSize['3xl']};
   font-weight: ${theme.typography.fontWeight.bold};
+  color: ${theme.colors.text};
   margin: 0;
   line-height: 1.2;
 `;
 
 const Subtitle = styled.p`
+  color: ${theme.colors.textSecondary};
   margin: ${theme.spacing.sm} 0 0 0;
-  opacity: 0.9;
 `;
 
 const ScanSection = styled.div`
@@ -48,6 +51,7 @@ const ScanSection = styled.div`
   margin-bottom: ${theme.spacing.xl};
   box-shadow: ${theme.shadows.md};
   text-align: center;
+  overflow: hidden;
 `;
 
 const ScanButton = styled.button`
@@ -270,54 +274,137 @@ interface CartProduct {
   name: string;
   price: number;
   category: string;
+  isBathItem?: boolean;
 }
 
 export function CustomerCartPage() {
+  const { addByBarcode, getProductByBarcode } = useStore();
+  const { t } = useTranslation();
+  const { storeName, setStoreContext } = useAuth();
+
   const [cartItems, setCartItems] = useState<CartProduct[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [showCamera, setShowCamera] = useState(false);
+  const [activeBathId, setActiveBathId] = useState<string | null>(null);
+  const [scanMessage, setScanMessage] = useState<{ title: string, msg: string, type: 'success' | 'error' | 'info' } | null>(null);
 
-  const simulateScan = () => {
-    const products = [
-      { name: 'חולצת טי כחולה', price: 89.90, category: 'ביגוד' },
-      { name: 'מכנסי ג\'ינס', price: 199.90, category: 'ביגוד' },
-      { name: 'נעלי ספורט', price: 349.90, category: 'הנעלה' },
-      { name: 'שעון יד', price: 299.90, category: 'אביזרים' },
-      { name: 'תיק גב', price: 149.90, category: 'אביזרים' },
-    ];
+  const showFeedback = (title: string, msg: string, type: 'success' | 'error' | 'info') => {
+    setScanMessage({ title, msg, type });
+    setTimeout(() => setScanMessage(null), 3500);
+  };
 
-    const randomProduct = products[Math.floor(Math.random() * products.length)];
-    const newItem: CartProduct = {
-      id: crypto.randomUUID(),
-      epc: `E2${Math.random().toString(16).substring(2, 18).toUpperCase()}`,
-      name: randomProduct.name,
-      price: randomProduct.price,
-      category: randomProduct.category,
-    };
+  const handleScan = async (barcode: string) => {
+    setShowCamera(false); // Hide camera after scan for better UX
 
-    if (!cartItems.find(item => item.epc === newItem.epc)) {
-      setCartItems(prev => [...prev, newItem]);
+    // Handle Bathtub QR Codes
+    if (barcode.startsWith('BATH:')) {
+      try {
+        const response = await axios.get(`${API_URL}/bath/${barcode}/cart`);
+        const bathData = response.data;
+
+        if (bathData.store_id) {
+          setStoreContext(bathData.store_id, bathData.store_name);
+        }
+
+        setActiveBathId(bathData.bath_id);
+
+        const newItems: CartProduct[] = bathData.items.map((item: { tag_id: string, epc: string, product_name: string | null, product_price: number | null }) => ({
+          id: item.tag_id,
+          epc: item.epc,
+          name: item.product_name || 'מוצר לא ידוע',
+          price: item.product_price || 0,
+          category: 'אמבט',
+          isBathItem: true
+        }));
+
+        // Merge without duplicates based on EPC
+        setCartItems(prev => {
+          const epcs = new Set(prev.map(i => i.epc));
+          const uniqueNew = newItems.filter(i => !epcs.has(i.epc));
+          return [...prev, ...uniqueNew];
+        });
+
+        showFeedback(t('scan.containerFound', { container: bathData.bath_name }), t('scan.containerAdded', { count: bathData.total_items }), 'success');
+      } catch (error) {
+        console.error('Failed to fetch bath cart', error);
+        showFeedback('שגיאה בסריקת אמבט', 'לא הצלחנו לייבא את נתוני האמבט.', 'error');
+      }
+      return;
+    }
+
+    // Handle normal single product scan
+    const success = addByBarcode(barcode);
+    const product = getProductByBarcode(barcode);
+
+    if (success && product) {
+      // Background check for store association
+      try {
+        const verifyRes = await axios.get(`${API_URL}/products/verify/${barcode}`);
+        if (verifyRes.data.is_authentic && verifyRes.data.store_id) {
+          setStoreContext(verifyRes.data.store_id, verifyRes.data.store_name);
+        }
+      } catch (e) {
+        console.error("Verification failed", e);
+      }
+      const newItem: CartProduct = {
+        id: crypto.randomUUID(),
+        epc: barcode,
+        name: product.name,
+        price: product.priceInCents / 100, // Handle Zustand format
+        category: 'מוצר מהחנות',
+      };
+
+      setCartItems(prev => {
+        if (!prev.find(item => item.epc === newItem.epc)) {
+          return [...prev, newItem];
+        }
+        return prev;
+      });
+      showFeedback(t('scan.productFound'), product.name, 'success');
+    } else {
+      showFeedback(t('scan.productNotFound'), t('scan.barcodeNotRecognized'), 'error');
     }
   };
 
-  const removeItem = (id: string) => {
+  const removeItem = async (id: string, isBathItem?: boolean) => {
+    if (isBathItem && activeBathId) {
+      // Optioanl: remove from backend bath
+      try {
+        await axios.delete(`${API_URL}/bath/${activeBathId}/cart/${id}`);
+      } catch (e) {
+        console.error("Could not remove item from backend bath cart", e);
+      }
+    }
     setCartItems(prev => prev.filter(item => item.id !== id));
   };
 
   const totalAmount = cartItems.reduce((sum, item) => sum + item.price, 0);
 
-  const handlePayment = () => {
+  const handlePayment = async () => {
     setIsProcessing(true);
 
-    setTimeout(() => {
+    try {
+      if (activeBathId) {
+        // Complete checkout for the bathtub
+        await axios.post(`${API_URL}/bath/${activeBathId}/checkout`, {
+          payment_method: 'card'
+        });
+      }
+
       setIsProcessing(false);
       setShowSuccess(true);
       setCartItems([]);
+      setActiveBathId(null);
 
       setTimeout(() => {
         setShowSuccess(false);
       }, 3000);
-    }, 2000);
+    } catch (err) {
+      console.error('Checkout failed', err);
+      setIsProcessing(false);
+      showFeedback('שגיאה בתשלום', 'חלה שגיאה בתהליך התשלום.', 'error');
+    }
   };
 
   if (showSuccess) {
@@ -334,18 +421,46 @@ export function CustomerCartPage() {
     <Layout>
       <Container>
         <Header>
-          <Title>עגלת קניות</Title>
+          <Title>{storeName ? `ברוכים הבאים ל${storeName}` : 'עגלת קניות'}</Title>
           <Subtitle>סרוק מוצרים והוסף לעגלה</Subtitle>
         </Header>
 
         <ScanSection>
-          <ScanButton onClick={simulateScan}>
-            <span className="material-symbols-outlined">qr_code_scanner</span>
-            סרוק מוצר
-          </ScanButton>
-          <p style={{ marginTop: theme.spacing.md, color: theme.colors.textMuted, fontSize: theme.typography.fontSize.sm }}>
-            סרוק את קוד ה-QR על התג או הנח מוצרים באמבט
-          </p>
+          {showCamera ? (
+            <div style={{ position: 'relative' }}>
+              <button
+                onClick={() => setShowCamera(false)}
+                style={{ position: 'absolute', top: 10, right: 10, zIndex: 10, padding: theme.spacing.sm, borderRadius: '50%', border: 'none', background: 'rgba(0,0,0,0.5)', color: 'white', cursor: 'pointer' }}
+              >
+                <span className="material-symbols-outlined">close</span>
+              </button>
+              <CameraView onScan={handleScan} />
+            </div>
+          ) : (
+            <>
+              <ScanButton onClick={() => setShowCamera(true)}>
+                <span className="material-symbols-outlined">qr_code_scanner</span>
+                סרוק מוצר או אמבט
+              </ScanButton>
+              <p style={{ marginTop: theme.spacing.md, color: theme.colors.textMuted, fontSize: theme.typography.fontSize.sm }}>
+                סרוק את קוד ה-QR של האמבט או ברקוד של מוצר בודד
+              </p>
+            </>
+          )}
+
+          {scanMessage && (
+            <div style={{
+              marginTop: theme.spacing.md,
+              padding: theme.spacing.md,
+              borderRadius: theme.borderRadius.md,
+              background: scanMessage.type === 'error' ? theme.colors.errorLight : theme.colors.successLight,
+              color: scanMessage.type === 'error' ? theme.colors.errorDark : theme.colors.successDark,
+              animation: theme.animations.fadeIn
+            }}>
+              <strong>{scanMessage.title}</strong><br />
+              {scanMessage.msg}
+            </div>
+          )}
         </ScanSection>
 
         <CartSection>
@@ -370,7 +485,7 @@ export function CustomerCartPage() {
                   </ItemInfo>
                   <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing.md }}>
                     <ItemPrice>{item.price.toFixed(2)} ש&quot;ח</ItemPrice>
-                    <RemoveButton onClick={() => removeItem(item.id)}>
+                    <RemoveButton onClick={() => removeItem(item.id, item.isBathItem)}>
                       <span className="material-symbols-outlined">close</span>
                     </RemoveButton>
                   </div>

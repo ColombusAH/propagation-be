@@ -14,7 +14,6 @@ export const en = {
         cart: 'Cart',
         orders: 'Orders',
         transactions: 'Transactions',
-        qrGenerator: 'QR Generator',
         containers: 'Containers',
         tagMapping: 'Tag Sync',
         admin: 'Admin',

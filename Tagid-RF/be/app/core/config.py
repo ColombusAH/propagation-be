@@ -34,6 +34,7 @@ class Settings(BaseSettings):
         "https://localhost:3000",
         "http://localhost:5173",  # Vite default port
         "https://localhost:5173",
+        "https://app.tagid-rf.com",
         "https://*.railway.app",
         "http://*.railway.app",
         "*",  # Allow all origins in development - can be restricted in production

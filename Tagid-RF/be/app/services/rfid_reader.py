@@ -60,7 +60,13 @@ settings = get_settings()
 class RFIDReaderService:
     """Service for managing M-200 RFID reader connection and operations."""
 
-    def __init__(self, reader_id: str = None, reader_ip: str = None, reader_port: int = None, name: str = None):
+    def __init__(
+        self,
+        reader_id: str = None,
+        reader_ip: str = None,
+        reader_port: int = None,
+        name: str = None,
+    ):
         self.reader_ip = reader_ip or getattr(settings, "RFID_READER_IP", "192.168.1.100")
         self.reader_port = reader_port or getattr(settings, "RFID_READER_PORT", 4001)
         self.socket_timeout = getattr(settings, "RFID_SOCKET_TIMEOUT", 10)
@@ -369,7 +375,10 @@ class RFIDReaderService:
 
                     return {
                         "connected": True,
-                        "error": f"Wrong protocol: Port {self.reader_port} uses JSON/HTTP, not binary M-200 protocol. This may be a debug/HTTP port. Try a different port (e.g., 4001, 6000, 27011).",
+                        "error": (
+                            f"Wrong protocol: Port {self.reader_port} uses JSON/HTTP, not binary M-200 protocol. "
+                            f"This may be a debug/HTTP port. Try a different port (e.g., 4001, 6000, 27011)."
+                        ),
                         "protocol_detected": "JSON/HTTP",
                         "suggested_ports": [4001, 6000, 27011, 2022],
                     }
@@ -908,6 +917,7 @@ class RFIDReaderManager:
     async def load_readers_from_db(self):
         """Load all configured readers from the database."""
         from app.db.prisma import prisma_client
+
         try:
             db_readers = await prisma_client.client.rfidreader.find_many()
             for reader in db_readers:
@@ -915,24 +925,23 @@ class RFIDReaderManager:
                     reader_id=reader.id,
                     reader_ip=reader.ipAddress,
                     reader_port=4001,  # Default port, expandable in DB later
-                    name=reader.name
+                    name=reader.name,
                 )
             logger.info(f"Loaded {len(db_readers)} RFID readers from database.")
         except Exception as e:
             logger.error(f"Failed to load readers from DB: {e}")
 
-    def add_reader(self, reader_id: str, reader_ip: str, reader_port: int, name: str = None) -> RFIDReaderService:
+    def add_reader(
+        self, reader_id: str, reader_ip: str, reader_port: int, name: str = None
+    ) -> RFIDReaderService:
         if reader_id in self.readers:
-             # Update IP/Port if they changed
-             if self.readers[reader_id].reader_ip != reader_ip:
-                 self.readers[reader_id].reader_ip = reader_ip
-             return self.readers[reader_id]
+            # Update IP/Port if they changed
+            if self.readers[reader_id].reader_ip != reader_ip:
+                self.readers[reader_id].reader_ip = reader_ip
+            return self.readers[reader_id]
 
         reader = RFIDReaderService(
-            reader_id=reader_id,
-            reader_ip=reader_ip,
-            reader_port=reader_port,
-            name=name
+            reader_id=reader_id, reader_ip=reader_ip, reader_port=reader_port, name=name
         )
         self.readers[reader_id] = reader
         logger.info(f"Added RFID reader {name or reader_id} at {reader_ip}:{reader_port}")
@@ -947,15 +956,18 @@ class RFIDReaderManager:
         if not reader_id:
             # Return any active reader, prioritizing connected ones
             connected = [r for r in self.readers.values() if r.is_connected]
-            if connected: return connected[0]
+            if connected:
+                return connected[0]
             return list(self.readers.values())[0]
         return None
 
     def get_all_readers(self) -> List[RFIDReaderService]:
         return list(self.readers.values())
 
+
 # Singleton instance
 rfid_reader_manager = RFIDReaderManager()
+
 
 # For backward compatibility (legacy endpoints that don't specify reader_id)
 class LegacyReaderProxy:
@@ -967,8 +979,9 @@ class LegacyReaderProxy:
                 reader_id="default",
                 reader_ip=getattr(settings, "RFID_READER_IP", "192.168.1.100"),
                 reader_port=getattr(settings, "RFID_READER_PORT", 4001),
-                name="Default Env Reader"
+                name="Default Env Reader",
             )
         return getattr(reader, name)
+
 
 rfid_reader_service = LegacyReaderProxy()

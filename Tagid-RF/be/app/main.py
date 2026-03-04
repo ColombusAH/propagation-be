@@ -25,7 +25,6 @@ from app.routers import (
     websocket,
 )
 from app.services.database import init_db as init_rfid_db
-from app.services.rfid_reader import rfid_reader_service
 from app.services.tag_listener_service import tag_listener_service
 
 logger = logging.getLogger(__name__)
@@ -106,25 +105,30 @@ async def lifespan(app: FastAPI):
     async def connect_rfid_background():
         try:
             from app.services.rfid_reader import rfid_reader_manager
+
             # Short initial delay to let server start
             await asyncio.sleep(2)
-            
+
             # Load readers from DB
             await rfid_reader_manager.load_readers_from_db()
-            
+
             # Get all readers, or fallback to default if DB is empty
             readers = rfid_reader_manager.get_all_readers()
             if not readers:
                 reader = rfid_reader_manager.get_reader()
                 readers = [reader] if reader else []
-                
+
             for reader in readers:
                 connected = await reader.connect()
                 if connected:
-                    logger.info(f"RFID reader {reader.name} initialized successfully at {reader.reader_ip}")
+                    logger.info(
+                        f"RFID reader {reader.name} initialized successfully at {reader.reader_ip}"
+                    )
                     await reader.start_scanning()
                 else:
-                    logger.warning(f"Failed to initialize RFID reader {reader.name} at {reader.reader_ip} (Background task)")
+                    logger.warning(
+                        f"Failed to initialize RFID reader {reader.name} at {reader.reader_ip} (Background task)"
+                    )
         except Exception as e:
             logger.error(f"Error initializing RFID readers in background: {e}")
 
@@ -150,6 +154,7 @@ async def lifespan(app: FastAPI):
     # Disconnect RFID readers
     try:
         from app.services.rfid_reader import rfid_reader_manager
+
         for reader in rfid_reader_manager.get_all_readers():
             await reader.disconnect()
     except Exception as e:

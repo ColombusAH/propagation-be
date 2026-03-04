@@ -17,7 +17,9 @@ class TagStore:
         with self._lock:
             # Debug tracing for test investigation
             try:
-                print(f"TagStore.add_tag called epc={tag_data.get('epc')} before_keys={list(self.tags.keys())}")
+                print(
+                    f"TagStore.add_tag called epc={tag_data.get('epc')} before_keys={list(self.tags.keys())}"
+                )
             except Exception:
                 pass
             # Check if exists (by EPC) logic
@@ -95,7 +97,11 @@ class TagStore:
         with self._lock:
             # Keep entries without a timestamp (assume they are recent),
             # otherwise filter by timestamp TTL.
-            self._tags = [t for t in self._tags if ("timestamp" not in t) or (t.get("timestamp", 0) > now - ttl)]
+            self._tags = [
+                t
+                for t in self._tags
+                if ("timestamp" not in t) or (t.get("timestamp", 0) > now - ttl)
+            ]
             # Rebuild unique
             self._unique = {t.get("epc") for t in self._tags if t.get("epc")}
             # Rebuild public tags mapping to the latest scan for each epc

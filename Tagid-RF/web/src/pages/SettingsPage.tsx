@@ -17,17 +17,12 @@ const Container = styled.div`
 
 const Header = styled.div`
   margin-bottom: ${theme.spacing.xl};
-  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+  background: ${theme.colors.surface};
   padding: ${theme.spacing.lg} ${theme.spacing.xl};
   border-radius: ${theme.borderRadius.xl};
-  box-shadow: ${theme.shadows.lg};
-  border-right: 10px solid #1E3A8A;
-  color: white;
+  box-shadow: ${theme.shadows.sm};
+  border: 1px solid ${theme.colors.border};
   animation: ${theme.animations.slideUp};
-
-  h1, p {
-    color: white;
-  }
 `;
 
 const Title = styled.h1`

@@ -1,0 +1,35 @@
+﻿
+Running 1 test using 1 worker
+
+  Γ£ÿ  1 [chromium] ΓÇ║ e2e\push-notification.spec.ts:3:3 ΓÇ║ Push Notifications ΓÇ║ Should fetch VAPID public key without 500 error (1.6s)
+
+
+  1) [chromium] ΓÇ║ e2e\push-notification.spec.ts:3:3 ΓÇ║ Push Notifications ΓÇ║ Should fetch VAPID public key without 500 error 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m200[39m
+    Received: [31m500[39m
+
+      44 |
+      45 |         // Verify the backend returned 200 OK and not 500 Internal Server Error
+    > 46 |         expect(vapidResponse.status()).toBe(200);
+         |                                        ^
+      47 |
+      48 |         // Additionally, verify there are no Axios 500 errors in the console matching the user's issue
+      49 |         const has500Error = consoleErrors.some(err => err.includes('status code 500'));
+        at C:\Users\USER\Documents\Eliran\propagation-be\Tagid-RF\web\e2e\push-notification.spec.ts:46:40
+
+    attachment #1: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\push-notification-Push-Not-58290-ublic-key-without-500-error-chromium\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: test-results\push-notification-Push-Not-58290-ublic-key-without-500-error-chromium\error-context.md
+
+  1 failed
+    [chromium] ΓÇ║ e2e\push-notification.spec.ts:3:3 ΓÇ║ Push Notifications ΓÇ║ Should fetch VAPID public key without 500 error 
+
+To open last HTML report run:
+[36m[39m
+[36m  npx playwright show-report[39m
+[36m[39m

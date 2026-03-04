@@ -2,7 +2,6 @@ import logging
 from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, HTTPException
-from prisma.models import PushSubscription
 from pydantic import BaseModel
 
 from app.core.config import get_settings
@@ -36,7 +35,20 @@ async def get_vapid_public_key():
 
 @router.post("/subscribe", status_code=201)
 async def subscribe(subscription: SubscriptionSchema):
+    from prisma.models import PushSubscription, User
+
     try:
+        # Validate userId exists in the database; drop it if not found
+        verified_user_id = None
+        if subscription.userId:
+            user = await User.prisma().find_unique(where={"id": subscription.userId})
+            if user:
+                verified_user_id = subscription.userId
+            else:
+                logger.warning(
+                    f"userId '{subscription.userId}' not found in DB, saving subscription without user link"
+                )
+
         # Check if subscription already exists
         existing = await PushSubscription.prisma().find_unique(
             where={"endpoint": subscription.endpoint}
@@ -44,16 +56,15 @@ async def subscribe(subscription: SubscriptionSchema):
 
         if existing:
             # Update user if changed
-            if subscription.userId and existing.userId != subscription.userId:
+            if verified_user_id and existing.userId != verified_user_id:
                 logger.info(
-                    f"Updating subscription {existing.id} user: {existing.userId} -> {subscription.userId}"
+                    f"Updating subscription {existing.id} user: {existing.userId} -> {verified_user_id}"
                 )
                 await PushSubscription.prisma().update(
-                    where={"id": existing.id}, data={"userId": subscription.userId}
+                    where={"id": existing.id}, data={"userId": verified_user_id}
                 )
             return {"message": "Subscription updated"}
 
-        # Create new subscription
         # Create new subscription
         logger.info(f"Creating new subscription for endpoint: {subscription.endpoint[:20]}...")
         new_sub = await PushSubscription.prisma().create(
@@ -61,7 +72,7 @@ async def subscribe(subscription: SubscriptionSchema):
                 "endpoint": subscription.endpoint,
                 "p256dh": subscription.keys.get("p256dh"),
                 "auth": subscription.keys.get("auth"),
-                "userId": subscription.userId,
+                "userId": verified_user_id,
             }
         )
         logger.info(f"Subscription created: {new_sub.id}")
@@ -84,6 +95,8 @@ async def send_notification(notification: NotificationSchema):
         "icon": notification.icon or "/icon.png",
         "data": notification.data or {},
     }
+
+    from prisma.models import PushSubscription
 
     subscriptions = []
     if notification.userId:

@@ -136,3 +136,23 @@ async def update_notification_settings(
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/test-push")
+async def test_push_notification(
+    db: Prisma = Depends(get_db),
+    current_user: Any = Depends(get_current_user),
+):
+    """Send a test push notification to the current user."""
+    try:
+        from app.services.push_service import push_service
+
+        sent_count = await push_service.send_to_user(
+            current_user.id,
+            title="🔍 בדיקת מערכת (System Test)",
+            body="התראות דחיפה עובדות כנדרש! / Push notifications are working!",
+            data={"type": "test_alert"},
+        )
+        return {"success": True, "sentCount": sent_count, "message": "Test push sent successfully"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

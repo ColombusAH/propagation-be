@@ -189,6 +189,8 @@ class TagListenerService:
                 "antenna_port": tag_data.get("antenna_port"),
                 "timestamp": tag_data.get("timestamp"),
                 "reader_ip": reader_ip,
+                "reader_id": reader_db.id if reader_db else "default",
+                "reader_name": reader_db.name if reader_db else "Default Reader",
                 # Product Info from Prisma
                 "product_name": (existing_tag_db.productDescription if existing_tag_db else None),
                 "product_sku": existing_tag_db.productId if existing_tag_db else None,

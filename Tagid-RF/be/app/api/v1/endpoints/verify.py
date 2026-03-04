@@ -20,6 +20,8 @@ class ProductVerificationResponse(BaseModel):
     production_date: Optional[str] = None
     kosher_info: Optional[str] = None
     originality_certificate: Optional[str] = None
+    store_id: Optional[str] = None
+    store_name: Optional[str] = None
     message: str
 
 
@@ -36,11 +38,15 @@ async def verify_product(tag_id: str) -> ProductVerificationResponse:
     try:
         async with prisma_client.client as db:
             # Try to find by EPC
-            tag = await db.rfidtag.find_unique(where={"epc": tag_id})
+            tag = await db.rfidtag.find_unique(
+                where={"epc": tag_id}, include={"product": {"include": {"store": True}}}
+            )
 
             if not tag:
                 # Try by ID
-                tag = await db.rfidtag.find_unique(where={"id": tag_id})
+                tag = await db.rfidtag.find_unique(
+                    where={"id": tag_id}, include={"product": {"include": {"store": True}}}
+                )
 
             if not tag:
                 return ProductVerificationResponse(
@@ -73,6 +79,8 @@ async def verify_product(tag_id: str) -> ProductVerificationResponse:
                 originality_certificate=(
                     tag.originalityCert if hasattr(tag, "originalityCert") else None
                 ),
+                store_id=tag.product.storeId if tag.product else None,
+                store_name=tag.product.store.name if tag.product and tag.product.store else None,
                 message="מוצר מקורי ומאומת ✓",
             )
 

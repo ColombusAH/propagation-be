@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import { Layout } from '@/components/Layout';
 import { useAuth } from '@/contexts/AuthContext';
 import { theme } from '@/styles/theme';
+
+// ... (styled components remain)
 
 const Container = styled.div`
   padding: ${theme.spacing.xl};
@@ -20,17 +22,12 @@ const Header = styled.div`
   margin-bottom: ${theme.spacing.xl};
   flex-wrap: wrap;
   gap: ${theme.spacing.md};
-  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+  background: ${theme.colors.surface};
   padding: ${theme.spacing.lg} ${theme.spacing.xl};
   border-radius: ${theme.borderRadius.xl};
-  box-shadow: ${theme.shadows.lg};
-  border-right: 10px solid #1E3A8A;
-  color: white;
+  box-shadow: ${theme.shadows.sm};
+  border: 1px solid ${theme.colors.border};
   animation: ${theme.animations.slideUp};
-
-  h1, p {
-    color: white;
-  }
 `;
 
 const HeaderLeft = styled.div``;
@@ -404,35 +401,45 @@ const managers: { id: string; name: string }[] = [
  * Create new stores, assign managers, view statistics
  */
 export function StoreManagementPage() {
-  const { userRole } = useAuth();
-  const [stores, setStores] = useState<Store[]>([
-    {
-      id: 'store-1',
-      name: 'סניף תל אביב - דיזינגוף',
-      address: 'דיזינגוף 50, תל אביב',
-      phone: '03-5551234',
-      manager: 'mgr-1',
-      managerName: 'אבי כהן',
-      isActive: true,
-      stats: { sellers: 5, todaySales: 24, monthlyRevenue: 156000 }
-    },
-    {
-      id: 'store-2',
-      name: 'סניף רמת גן - קניון אילון',
-      address: 'אבא הלל 301, רמת גן',
-      phone: '03-6667890',
-      manager: 'mgr-2',
-      managerName: 'שרה לוי',
-      isActive: true,
-      stats: { sellers: 8, todaySales: 42, monthlyRevenue: 289000 }
-    }
-  ]);
+  const { userRole, token } = useAuth();
+  const [stores, setStores] = useState<Store[]>([]);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showAssignModal, setShowAssignModal] = useState<string | null>(null);
   const [newStore, setNewStore] = useState({ name: '', address: '', phone: '' });
   const [selectedManager, setSelectedManager] = useState('');
 
   const isChainAdmin = userRole === 'SUPER_ADMIN' || userRole === 'NETWORK_ADMIN';
+
+  const fetchStores = async () => {
+    try {
+      const response = await fetch('/api/v1/network/stores', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        const mappedStores: Store[] = data.map((s: { id: string, name: string, address: string | null, phone: string | null, isActive: boolean }) => ({
+          id: s.id,
+          name: s.name,
+          address: s.address || '',
+          phone: s.phone || '',
+          manager: null,
+          managerName: null,
+          isActive: s.isActive,
+          stats: { sellers: 0, todaySales: 0, monthlyRevenue: 0 } // Mocked for now
+        }));
+        setStores(mappedStores);
+      }
+    } catch (err) {
+      console.error('Failed to fetch stores:', err);
+    }
+  };
+
+  useEffect(() => {
+    if (isChainAdmin && token) {
+      fetchStores();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isChainAdmin, token]);
 
   if (!isChainAdmin) {
     return (
@@ -447,24 +454,31 @@ export function StoreManagementPage() {
     );
   }
 
-  const handleCreateStore = () => {
+  const handleCreateStore = async () => {
     if (!newStore.name || !newStore.address) return;
 
-    const store: Store = {
-      id: Date.now().toString(),
-      name: newStore.name,
-      address: newStore.address,
-      phone: newStore.phone,
-      manager: null,
-      managerName: null,
-      isActive: true,
-      stats: { sellers: 0, todaySales: 0, monthlyRevenue: 0 },
-    };
+    try {
+      const response = await fetch('/api/v1/network/stores', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(newStore)
+      });
 
-    setStores([...stores, store]);
-    setNewStore({ name: '', address: '', phone: '' });
-    setShowCreateModal(false);
-    alert('סניף נוצר בהצלחה!');
+      if (response.ok) {
+        await fetchStores(); // Refresh list to get new DB id
+        setNewStore({ name: '', address: '', phone: '' });
+        setShowCreateModal(false);
+        alert('סניף נוצר בהצלחה!');
+      } else {
+        alert('שגיאה ביצירת סניף');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('שגיאת תקשורת מול השרת');
+    }
   };
 
   const handleAssignManager = () => {

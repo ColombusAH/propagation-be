@@ -76,7 +76,7 @@ const Grid = styled.div`
   }
 `;
 
-const Toast = styled.div<{ show: boolean }>`
+const Toast = styled.div<{ $show: boolean }>`
   position: fixed;
   bottom: ${theme.spacing.xl};
   left: 50%;
@@ -86,7 +86,7 @@ const Toast = styled.div<{ show: boolean }>`
   padding: ${theme.spacing.md} ${theme.spacing.lg};
   border-radius: ${theme.borderRadius.md};
   box-shadow: ${theme.shadows.lg};
-  display: ${(props) => (props.show ? 'flex' : 'none')};
+  display: ${(props) => (props.$show ? 'flex' : 'none')};
   align-items: center;
   gap: ${theme.spacing.sm};
   z-index: ${theme.zIndex.modal};
@@ -161,7 +161,7 @@ export function CatalogPage() {
         )}
       </Container>
 
-      <Toast show={showToast} aria-live="polite">
+      <Toast $show={showToast} aria-live="polite">
         <MaterialIcon name="check_circle" size={18} />
         {toastMessage}
       </Toast>

@@ -157,32 +157,39 @@ async def create_reader(request: CreateReaderRequest, db: Prisma = Depends(get_d
     """Create a new RFID reader"""
     existing = await db.rfidreader.find_unique(where={"ipAddress": request.ip_address})
     if existing:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Reader with this IP already exists")
-    
-    reader = await db.rfidreader.create(data={
-        "name": request.name,
-        "ipAddress": request.ip_address,
-        "location": request.location,
-        "type": request.type,
-        "storeId": request.store_id
-    })
-    
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Reader with this IP already exists"
+        )
+
+    reader = await db.rfidreader.create(
+        data={
+            "name": request.name,
+            "ipAddress": request.ip_address,
+            "location": request.location,
+            "type": request.type,
+            "storeId": request.store_id,
+        }
+    )
+
     # Notify manager to reload config (best effort)
     try:
         from app.services.rfid_reader import rfid_reader_manager
+
         rfid_reader_manager.add_reader(
-            reader_id=reader.id, 
-            reader_ip=reader.ipAddress, 
-            reader_port=4001, 
-            name=reader.name
+            reader_id=reader.id, reader_ip=reader.ipAddress, reader_port=4001, name=reader.name
         )
     except Exception as e:
         logger.warning(f"Could not update running manager with new reader: {e}")
 
     return ReaderResponse(
-        id=reader.id, name=reader.name, ip_address=reader.ipAddress, 
-        location=reader.location, type=reader.type, status=reader.status, 
-        qr_code=reader.qrCode, store_id=reader.storeId
+        id=reader.id,
+        name=reader.name,
+        ip_address=reader.ipAddress,
+        location=reader.location,
+        type=reader.type,
+        status=reader.status,
+        qr_code=reader.qrCode,
+        store_id=reader.storeId,
     )
 
 
@@ -192,7 +199,7 @@ async def update_reader(reader_id: str, request: UpdateReaderRequest, db: Prisma
     reader = await db.rfidreader.find_unique(where={"id": reader_id})
     if not reader:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reader not found")
-        
+
     update_data = request.dict(exclude_unset=True)
     if "ip_address" in update_data:
         update_data["ipAddress"] = update_data.pop("ip_address")
@@ -201,27 +208,42 @@ async def update_reader(reader_id: str, request: UpdateReaderRequest, db: Prisma
 
     if not update_data:
         return ReaderResponse(
-            id=reader.id, name=reader.name, ip_address=reader.ipAddress, 
-            location=reader.location, type=reader.type, status=reader.status, 
-            qr_code=reader.qrCode, store_id=reader.storeId
+            id=reader.id,
+            name=reader.name,
+            ip_address=reader.ipAddress,
+            location=reader.location,
+            type=reader.type,
+            status=reader.status,
+            qr_code=reader.qrCode,
+            store_id=reader.storeId,
         )
 
     updated = await db.rfidreader.update(where={"id": reader_id}, data=update_data)
-    
+
     # Update running manager if IP/name changed
     try:
         from app.services.rfid_reader import rfid_reader_manager
-        if reader_id in rfid_reader_manager.readers and ("ipAddress" in update_data or "name" in update_data):
+
+        if reader_id in rfid_reader_manager.readers and (
+            "ipAddress" in update_data or "name" in update_data
+        ):
             r = rfid_reader_manager.readers[reader_id]
-            if "ipAddress" in update_data: r.reader_ip = update_data["ipAddress"]
-            if "name" in update_data: r.name = update_data["name"]
+            if "ipAddress" in update_data:
+                r.reader_ip = update_data["ipAddress"]
+            if "name" in update_data:
+                r.name = update_data["name"]
     except Exception as e:
         logger.warning(f"Could not update running manager for reader edit: {e}")
 
     return ReaderResponse(
-        id=updated.id, name=updated.name, ip_address=updated.ipAddress, 
-        location=updated.location, type=updated.type, status=updated.status, 
-        qr_code=updated.qrCode, store_id=updated.storeId
+        id=updated.id,
+        name=updated.name,
+        ip_address=updated.ipAddress,
+        location=updated.location,
+        type=updated.type,
+        status=updated.status,
+        qr_code=updated.qrCode,
+        store_id=updated.storeId,
     )
 
 
@@ -231,14 +253,16 @@ async def delete_reader(reader_id: str, db: Prisma = Depends(get_db)):
     reader = await db.rfidreader.find_unique(where={"id": reader_id})
     if not reader:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reader not found")
-        
+
     await db.rfidreader.delete(where={"id": reader_id})
-    
+
     # Remove from manager
     try:
         from app.services.rfid_reader import rfid_reader_manager
+
         if reader_id in rfid_reader_manager.readers:
             import asyncio
+
             # disconnect cleanly in background
             r = rfid_reader_manager.readers[reader_id]
             asyncio.create_task(r.disconnect())
@@ -350,16 +374,20 @@ async def list_bath_readers(db: Prisma = Depends(get_db)):
         for r in readers
     ]
 
+
 @router.post("/{reader_id}/test-beep")
 async def test_reader_beep(reader_id: str, db: Prisma = Depends(get_db)):
     """Trigger the hardware beep on the reader for testing."""
     # We will trigger the alarm on the active reader connected via TCP
     try:
         from tag_listener_server import trigger_alarm
+
         success = trigger_alarm(duration_ms=1000)
         if success:
             return {"success": True, "message": "Beep triggered on active reader"}
         else:
-            raise HTTPException(status_code=500, detail="Failed to trigger beep, reader client might be down")
+            raise HTTPException(
+                status_code=500, detail="Failed to trigger beep, reader client might be down"
+            )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

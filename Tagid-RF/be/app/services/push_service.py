@@ -2,8 +2,6 @@ import json
 import logging
 from typing import Any, Dict
 
-from pywebpush import WebPushException, webpush
-
 from app.core.config import get_settings
 
 logger = logging.getLogger(__name__)
@@ -22,6 +20,11 @@ class PushService:
         Returns True if successful, False if subscription is invalid/expired (404/410).
         Raises WebPushException for other errors.
         """
+        try:
+            from pywebpush import WebPushException, webpush
+        except ImportError:
+            logger.error("pywebpush is not installed. Push notifications disabled.")
+            return False
         if not settings.VAPID_PRIVATE_KEY:
             logger.error("VAPID_PRIVATE_KEY is not set")
             raise ValueError("VAPID_PRIVATE_KEY is not set")

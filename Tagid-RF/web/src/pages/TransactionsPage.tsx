@@ -14,11 +14,11 @@ const Container = styled.div`
 
 const Header = styled.div`
   margin-bottom: ${theme.spacing.xl};
-  background: white;
-  padding: ${theme.spacing.lg} ${theme.spacing.xl};
+  background: ${theme.colors.surface};
+  padding: ${theme.spacing.xl};
   border-radius: ${theme.borderRadius.xl};
   box-shadow: ${theme.shadows.sm};
-  border-right: 6px solid ${theme.colors.primary};
+  border: 1px solid ${theme.colors.border};
 `;
 
 const Title = styled.h1`
@@ -223,63 +223,7 @@ export function TransactionsPage() {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
 
-  const [transactions] = useState<Transaction[]>([
-    {
-      id: 'TRX-789012',
-      date: '2026-02-16',
-      time: '14:30',
-      customer: 'ישראל ישראלי',
-      amount: 450.00,
-      status: 'completed',
-      items: 3,
-      paymentMethod: 'Credit Card',
-      creatorRole: 'STORE_MANAGER'
-    },
-    {
-      id: 'TRX-789013',
-      date: '2026-02-16',
-      time: '15:15',
-      customer: 'שרה כהן',
-      amount: 120.50,
-      status: 'completed',
-      items: 1,
-      paymentMethod: 'Cash',
-      creatorRole: 'SELLER'
-    },
-    {
-      id: 'TRX-789014',
-      date: '2026-02-15',
-      time: '09:45',
-      customer: 'מערכת אוטומטית',
-      amount: 1250.00,
-      status: 'pending',
-      items: 10,
-      paymentMethod: 'Bank Transfer',
-      creatorRole: 'NETWORK_ADMIN'
-    },
-    {
-      id: 'TRX-789015',
-      date: '2026-02-14',
-      time: '11:20',
-      customer: 'יוסי לוי',
-      amount: 89.90,
-      status: 'failed',
-      items: 2,
-      paymentMethod: 'Credit Card',
-      creatorRole: 'STORE_MANAGER'
-    },
-    {
-      id: 'TRX-789016',
-      date: '2026-02-14',
-      time: '16:00',
-      customer: 'בדיקת מערכת',
-      amount: 0.10,
-      status: 'completed',
-      items: 1,
-      paymentMethod: 'Test',
-      creatorRole: 'NETWORK_ADMIN'
-    }
-  ]);
+  const [transactions] = useState<Transaction[]>([]);
 
   const getRolePermissions = () => {
     switch (userRole) {

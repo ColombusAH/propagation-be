@@ -51,6 +51,8 @@ class CartResponse(BaseModel):
     items: list[CartItem]
     total_items: int
     total_price: float
+    store_id: Optional[str] = None
+    store_name: Optional[str] = None
 
 
 class CheckoutRequest(BaseModel):
@@ -182,9 +184,9 @@ async def remove_from_cart(bath_id: str, tag_id: str, db: Prisma = Depends(get_d
 async def get_cart(bath_id: str, db: Prisma = Depends(get_db)):
     """Get current cart contents for a bath reader"""
     # Verify bath reader
-    reader = await db.rfidreader.find_unique(where={"id": bath_id})
+    reader = await db.rfidreader.find_unique(where={"id": bath_id}, include={"store": True})
     if not reader:
-        reader = await db.rfidreader.find_first(where={"qrCode": bath_id})
+        reader = await db.rfidreader.find_first(where={"qrCode": bath_id}, include={"store": True})
 
     if not reader or reader.type != "BATH":
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Bath reader not found")
@@ -223,6 +225,8 @@ async def get_cart(bath_id: str, db: Prisma = Depends(get_db)):
         items=items,
         total_items=len(items),
         total_price=total_price,
+        store_id=reader.storeId,
+        store_name=reader.store.name if reader.store else None,
     )
 
 

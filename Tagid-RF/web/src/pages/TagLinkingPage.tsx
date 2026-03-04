@@ -17,29 +17,25 @@ const Container = styled.div`
 
 const Header = styled.div`
   margin-bottom: ${theme.spacing.xl};
-  background: linear-gradient(135deg, ${theme.colors.primary} 0%, ${theme.colors.primaryDark} 100%);
+  background: ${theme.colors.surface};
   padding: ${theme.spacing.xl};
   border-radius: ${theme.borderRadius.xl};
-  box-shadow: ${theme.shadows.lg};
-  border-right: 10px solid ${theme.colors.primaryDark};
-  color: white;
+  box-shadow: ${theme.shadows.sm};
+  border: 1px solid ${theme.colors.border};
   animation: ${theme.animations.slideUp};
-
-  h1, p {
-    color: white;
-  }
 `;
 
 const Title = styled.h1`
   font-size: ${theme.typography.fontSize['3xl']};
   font-weight: ${theme.typography.fontWeight.bold};
+  color: ${theme.colors.text};
   margin: 0;
   line-height: 1.2;
 `;
 
 const Subtitle = styled.p`
+  color: ${theme.colors.textSecondary};
   margin: ${theme.spacing.sm} 0 0 0;
-  opacity: 0.9;
 `;
 
 const StepsContainer = styled.div`

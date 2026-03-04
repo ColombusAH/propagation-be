@@ -18,6 +18,14 @@ class QRResponse(BaseModel):
     qr_type: str  # "network" or "store"
 
 
+class StoreCreate(BaseModel):
+    """Request to create a new store."""
+
+    name: str
+    address: str | None = None
+    phone: str | None = None
+
+
 class StoreListItem(BaseModel):
     """Store item in list."""
 
@@ -25,6 +33,8 @@ class StoreListItem(BaseModel):
     name: str
     slug: str
     address: str | None
+    phone: str | None
+    isActive: bool
     entry_url: str
 
 
@@ -80,10 +90,53 @@ async def get_stores_list(
                     name=store.name,
                     slug=store.slug,
                     address=store.address,
+                    phone=store.phone,
+                    isActive=store.isActive,
                     entry_url=f"https://app.tagid.com/store/{store.slug}",
                 )
                 for store in stores
             ]
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/stores", response_model=StoreListItem)
+async def create_store(
+    store_in: StoreCreate,
+    current_user: Any = Depends(deps.get_current_active_user),
+) -> StoreListItem:
+    """
+    Create a new store for the user's business.
+    """
+    try:
+        async with prisma_client.client as db:
+            if not current_user.businessId:
+                raise HTTPException(status_code=400, detail="User not part of a business")
+
+            # Only SUPER_ADMIN or NETWORK_ADMIN/MANAGER should create stores
+            if current_user.role not in ["SUPER_ADMIN", "NETWORK_MANAGER", "NETWORK_ADMIN"]:
+                raise HTTPException(status_code=403, detail="Not authorized to create stores")
+
+            store = await db.store.create(
+                data={
+                    "name": store_in.name,
+                    "address": store_in.address,
+                    "phone": store_in.phone,
+                    "businessId": current_user.businessId,
+                    "isActive": True,
+                }
+            )
+
+            return StoreListItem(
+                id=store.id,
+                name=store.name,
+                slug=store.slug,
+                address=store.address,
+                phone=store.phone,
+                isActive=store.isActive,
+                entry_url=f"https://app.tagid.com/store/{store.slug}",
+            )
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

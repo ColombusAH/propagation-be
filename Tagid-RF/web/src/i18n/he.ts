@@ -16,7 +16,6 @@ export const he: TranslationKeys = {
         cart: 'עגלה',
         orders: 'הזמנות',
         transactions: 'טרנזקציות',
-        qrGenerator: 'יצירת QR',
         containers: 'מיכלים',
         tagMapping: 'סנכרון תגיות',
         admin: 'ניהול',

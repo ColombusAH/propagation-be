@@ -57,6 +57,16 @@ class TheftDetectionService:
 
             # Tag is unpaid - create theft alert
             logger.warning(f"THEFT DETECTED: Unpaid tag scanned: {epc}")
+
+            # Trigger the hardware alarm (Relay 1)
+            try:
+                from tag_listener_server import trigger_alarm
+
+                logger.info(f"Triggering hardware alarm for tag {epc}")
+                trigger_alarm()
+            except Exception as alarm_err:
+                logger.error(f"Failed to trigger hardware alarm: {alarm_err}")
+
             await self._create_theft_alert(tag, location)
 
             return False
@@ -187,7 +197,9 @@ class TheftDetectionService:
                 except Exception as e:
                     logger.warning(f"Could not update alert recipient delivery status: {e}")
 
-            logger.info(f"Notified user {getattr(user,'email',user.id)} about theft alert {getattr(alert,'id',None)}")
+            logger.info(
+                f"Notified user {getattr(user, 'email', user.id)} about theft alert {getattr(alert, 'id', None)}"
+            )
 
         except Exception as e:
             logger.error(f"Error notifying user {user.id}: {str(e)}")

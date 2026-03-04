@@ -8,6 +8,9 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
     testDir: './e2e',
 
+    /* Output directory for test artifacts (screenshots, traces) */
+    outputDir: './test-results',
+
     /* Maximum time one test can run */
     timeout: 30 * 1000,
 
@@ -44,6 +47,24 @@ export default defineConfig({
             name: 'chromium',
             use: { ...devices['Desktop Chrome'] },
         },
+        /* Mobile viewport — always enabled */
+        {
+            name: 'mobile-chrome',
+            use: { ...devices['Pixel 7'] },
+        },
+        /* Firefox — enable via ALL_BROWSERS=1 env var */
+        ...(process.env.ALL_BROWSERS
+            ? [
+                {
+                    name: 'firefox',
+                    use: { ...devices['Desktop Firefox'] },
+                },
+                {
+                    name: 'mobile-safari',
+                    use: { ...devices['iPhone 14'] },
+                },
+            ]
+            : []),
     ],
 
     /* Run your local dev server before starting the tests */
