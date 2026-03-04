@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import styled from 'styled-components';
 import { QRCodeSVG } from 'qrcode.react';
 import { Layout } from '@/components/Layout';
@@ -245,7 +245,7 @@ const EmptyState = styled.div`
 `;
 
 const MaterialIcon = ({ name, size = 20 }: { name: string; size?: number }) => (
-  <span className="material-symbols-outlined" style={{ fontSize: size }}>{name}</span>
+    <span className="material-symbols-outlined" style={{ fontSize: size }}>{name}</span>
 );
 
 const VerifySection = styled.div`
@@ -310,7 +310,7 @@ export function TagMappingPage() {
 
     // Timer effect
     useEffect(() => {
-        let interval: NodeJS.Timeout;
+        let interval: ReturnType<typeof setInterval>;
         if (isScanning) {
             interval = setInterval(() => {
                 setScanDuration(prev => prev + 1);
@@ -343,12 +343,28 @@ export function TagMappingPage() {
     const { status } = useWebSocket({
         url: '/ws/rfid',
         autoConnect: true,
-        onMessage: (msg) => {
-            if (msg.type === 'tag_scanned') {
-                handleTagScanned(msg.data);
+        onMessage: (msg: unknown) => {
+            const message = msg as { type: string; data: ScannedTag };
+            if (message?.type === 'tag_scanned') {
+                handleTagScanned(message.data);
             }
         }
     });
+
+    const loadMappings = useCallback(async () => {
+        try {
+            setLoading(true);
+            const response = await fetch(`${API_BASE}/list`);
+            if (response.ok) {
+                const data = await response.json();
+                setMappings(data);
+            }
+        } catch (error) {
+            console.error('Failed to load mappings:', error);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
 
     useEffect(() => {
         setIsWsConnected(status === 'connected');
@@ -356,7 +372,7 @@ export function TagMappingPage() {
 
     useEffect(() => {
         loadMappings();
-    }, []);
+    }, [loadMappings]);
 
     const handleTagScanned = async (tag: ScannedTag) => {
         setLiveTags(prev => {
@@ -422,20 +438,7 @@ export function TagMappingPage() {
         }
     };
 
-    const loadMappings = async () => {
-        try {
-            setLoading(true);
-            const response = await fetch(`${API_BASE}/list`);
-            if (response.ok) {
-                const data = await response.json();
-                setMappings(data);
-            }
-        } catch (error) {
-            console.error('Failed to load mappings:', error);
-        } finally {
-            setLoading(false);
-        }
-    };
+
 
     const handleCreate = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -470,7 +473,7 @@ export function TagMappingPage() {
                 const error = await response.json();
                 setMessage({ type: 'error', text: error.detail || 'שגיאה ביצירת מיפוי' });
             }
-        } catch (error) {
+        } catch {
             setMessage({ type: 'error', text: 'שגיאת רשת' });
         } finally {
             setCreating(false);
@@ -497,7 +500,7 @@ export function TagMappingPage() {
                 const result = await response.json();
                 setVerifyResult({ match: result.match, message: result.message });
             }
-        } catch (error) {
+        } catch {
             setVerifyResult({ match: false, message: 'שגיאת רשת' });
         } finally {
             setVerifying(false);
@@ -520,7 +523,7 @@ export function TagMappingPage() {
                 setMappings(prev => prev.filter(m => m.id !== mappingId));
                 setMessage({ type: 'success', text: 'מיפוי נמחק' });
             }
-        } catch (error) {
+        } catch {
             setMessage({ type: 'error', text: 'שגיאה במחיקה' });
         }
         setTimeout(() => setMessage(null), 3000);
@@ -590,7 +593,7 @@ export function TagMappingPage() {
                                         const err = await response.json();
                                         setMessage({ type: 'error', text: err.detail || 'שגיאה בסריקה' });
                                     }
-                                } catch (e) {
+                                } catch {
                                     setMessage({ type: 'error', text: 'שגיאת חיבור לקורא' });
                                 }
                             }}

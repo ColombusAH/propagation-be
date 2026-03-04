@@ -137,9 +137,9 @@ const Button = styled.button<{ variant?: 'primary' | 'secondary' }>`
 
   &:hover {
     background-color: ${(props) =>
-      props.variant === 'secondary' ? theme.colors.surfaceHover : theme.colors.primaryDark};
+    props.variant === 'secondary' ? theme.colors.surfaceHover : theme.colors.primaryDark};
     border-color: ${(props) =>
-      props.variant === 'secondary' ? theme.colors.borderDark : theme.colors.primaryDark};
+    props.variant === 'secondary' ? theme.colors.borderDark : theme.colors.primaryDark};
   }
 `;
 
@@ -244,7 +244,7 @@ export function OrderSuccessPage() {
             })}
           </OrderItems>
           <TotalRow>
-            <span>סה"כ</span>
+            <span>סה&quot;כ</span>
             <span>{formatCurrency(order.totalInCents)}</span>
           </TotalRow>
         </Section>

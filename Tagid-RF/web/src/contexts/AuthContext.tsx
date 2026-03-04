@@ -1,6 +1,5 @@
 import { createContext, useContext, useState, ReactNode } from 'react';
-
-export type UserRole = 'SUPER_ADMIN' | 'NETWORK_MANAGER' | 'NETWORK_ADMIN' | 'STORE_MANAGER' | 'SELLER' | 'CUSTOMER';
+import { UserRole } from '@/types/auth';
 
 interface AuthContextType {
     userId: string | null;
@@ -67,6 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
     const context = useContext(AuthContext);
     if (!context) {

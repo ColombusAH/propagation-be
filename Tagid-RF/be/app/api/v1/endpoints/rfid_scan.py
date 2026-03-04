@@ -7,17 +7,23 @@ Provides endpoints for:
 """
 
 import logging
-from typing import List, Optional
+from typing import Dict, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from prisma.models import User
 from pydantic import BaseModel
 
 from app.api.dependencies.auth import get_current_user
 from app.core.permissions import requires_any_role
 from app.db.prisma import prisma_client
-from app.services.rfid_reader import rfid_reader_service
+from app.services.rfid_reader import rfid_reader_manager
 from app.services.tag_listener_service import tag_listener_service
+
+def get_reader(reader_id: Optional[str] = None):
+    reader = rfid_reader_manager.get_reader(reader_id)
+    if not reader:
+        raise HTTPException(status_code=404, detail="RFID Reader not found or not connected")
+    return reader
 
 logger = logging.getLogger(__name__)
 
@@ -56,18 +62,39 @@ class InventoryResponse(BaseModel):
 
 @router.get("/status", response_model=ScanStatusResponse)
 async def get_scan_status(
+    reader_id: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user),
     _: None = Depends(
         requires_any_role(["SUPER_ADMIN", "NETWORK_MANAGER", "STORE_MANAGER", "EMPLOYEE"])
     ),
 ):
-    """Get current RFID scanner status."""
+    """Get current RFID scanner status for a specific reader (or default)."""
+    reader = get_reader(reader_id)
     return ScanStatusResponse(
-        is_connected=rfid_reader_service.is_connected,
-        is_scanning=rfid_reader_service.is_scanning or tag_listener_service.is_scanning,
-        reader_ip=rfid_reader_service.reader_ip,
-        reader_port=rfid_reader_service.reader_port,
+        is_connected=reader.is_connected,
+        is_scanning=reader.is_scanning or tag_listener_service.is_scanning,
+        reader_ip=reader.reader_ip,
+        reader_port=reader.reader_port,
     )
+
+
+@router.get("/statuses", response_model=Dict[str, ScanStatusResponse])
+async def get_all_scan_statuses(
+    current_user: User = Depends(get_current_user),
+    _: None = Depends(
+        requires_any_role(["SUPER_ADMIN", "NETWORK_MANAGER", "STORE_MANAGER", "EMPLOYEE"])
+    ),
+):
+    """Get status of all configured RFID readers."""
+    statuses = {}
+    for r_id, reader in rfid_reader_manager.readers.items():
+        statuses[r_id] = ScanStatusResponse(
+            is_connected=reader.is_connected,
+            is_scanning=reader.is_scanning or tag_listener_service.is_scanning,
+            reader_ip=reader.reader_ip,
+            reader_port=reader.reader_port,
+        )
+    return statuses
 
 
 @router.get("/available")
@@ -124,20 +151,22 @@ async def get_available_tags(
 
 @router.post("/connect")
 async def connect_reader(
+    reader_id: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user),
     _: None = Depends(
         requires_any_role(["SUPER_ADMIN", "NETWORK_MANAGER", "STORE_MANAGER", "EMPLOYEE"])
     ),
 ):
     """Connect to the RFID reader."""
-    if rfid_reader_service.is_connected:
+    reader = get_reader(reader_id)
+    if reader.is_connected:
         return {"status": "already_connected", "message": "Already connected to reader"}
 
-    success = await rfid_reader_service.connect()
+    success = await reader.connect()
     if success:
         return {
             "status": "connected",
-            "message": "Successfully connected to RFID reader",
+            "message": f"Successfully connected to RFID reader {reader.name}",
         }
     else:
         raise HTTPException(status_code=503, detail="Failed to connect to RFID reader")
@@ -145,24 +174,28 @@ async def connect_reader(
 
 @router.post("/disconnect")
 async def disconnect_reader(
+    reader_id: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user),
     _: None = Depends(
         requires_any_role(["SUPER_ADMIN", "NETWORK_MANAGER", "STORE_MANAGER", "EMPLOYEE"])
     ),
 ):
     """Disconnect from the RFID reader."""
-    await rfid_reader_service.disconnect()
+    reader = get_reader(reader_id)
+    await reader.disconnect()
     return {"status": "disconnected", "message": "Disconnected from RFID reader"}
 
 
 @router.post("/start")
 async def start_scanning(
+    reader_id: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user),
     _: None = Depends(
         requires_any_role(["SUPER_ADMIN", "NETWORK_MANAGER", "STORE_MANAGER", "EMPLOYEE"])
     ),
 ):
     """Start continuous RFID scanning."""
+    reader = get_reader(reader_id)
     # Check if passive listener is already running (preferred mode)
     if tag_listener_service._running:
         logger.info("Passive listener running - sending Start Inventory command")
@@ -182,28 +215,30 @@ async def start_scanning(
         }
 
     # Fall back to active mode
-    if not rfid_reader_service.is_connected:
+    if not reader.is_connected:
         # Try to connect first
-        success = await rfid_reader_service.connect()
+        success = await reader.connect()
         if not success:
             raise HTTPException(status_code=503, detail="Cannot connect to RFID reader")
 
-    await rfid_reader_service.start_scanning()
+    await reader.start_scanning()
     return {
         "status": "scanning",
         "mode": "active",
-        "message": "Started continuous scanning",
+        "message": f"Started continuous scanning on {reader.name}",
     }
 
 
 @router.post("/stop")
 async def stop_scanning(
+    reader_id: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user),
     _: None = Depends(
         requires_any_role(["SUPER_ADMIN", "NETWORK_MANAGER", "STORE_MANAGER", "EMPLOYEE"])
     ),
 ):
     """Stop continuous RFID scanning."""
+    reader = get_reader(reader_id)
     # Try stopping passive listener command too
     try:
         if tag_listener_service._running:
@@ -212,15 +247,16 @@ async def stop_scanning(
         logger.error(f"Error stopping tag listener service: {e}")
 
     try:
-        await rfid_reader_service.stop_scanning()
+        await reader.stop_scanning()
     except Exception as e:
         logger.error(f"Error stopping RFID reader service: {e}")
 
-    return {"status": "stopped", "message": "Stopped scanning"}
+    return {"status": "stopped", "message": f"Stopped scanning on {reader.name}"}
 
 
 @router.post("/inventory", response_model=InventoryResponse)
 async def perform_inventory(
+    reader_id: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user),
     _: None = Depends(
         requires_any_role(["SUPER_ADMIN", "NETWORK_MANAGER", "STORE_MANAGER", "EMPLOYEE"])
@@ -232,14 +268,15 @@ async def perform_inventory(
     This sends the Inventory command to the reader and waits for the response
     containing all detected tags.
     """
-    if not rfid_reader_service.is_connected:
+    reader = get_reader(reader_id)
+    if not reader.is_connected:
         # Try to connect first
-        success = await rfid_reader_service.connect()
+        success = await reader.connect()
         if not success:
             raise HTTPException(status_code=503, detail="Cannot connect to RFID reader")
 
     try:
-        tags = await rfid_reader_service.read_single_tag()
+        tags = await reader.read_single_tag()
 
         # Check mapping status for each tag
 
@@ -298,19 +335,22 @@ class MemoryReadRequest(BaseModel):
 
 @router.post("/initialize")
 async def initialize_device(
+    reader_id: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user),
     _: None = Depends(requires_any_role(["SUPER_ADMIN", "NETWORK_MANAGER"])),
 ):
     """Initialize/reset the RFID reader."""
-    success = await rfid_reader_service.initialize_device()
+    reader = get_reader(reader_id)
+    success = await reader.initialize_device()
     if success:
-        return {"status": "initialized", "message": "Device initialized successfully"}
+        return {"status": "initialized", "message": f"Device {reader.name} initialized successfully"}
     raise HTTPException(status_code=500, detail="Failed to initialize device")
 
 
 @router.post("/power")
 async def set_power(
     request: PowerRequest,
+    reader_id: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user),
     _: None = Depends(requires_any_role(["SUPER_ADMIN", "NETWORK_MANAGER"])),
 ):
@@ -318,7 +358,8 @@ async def set_power(
     if not 0 <= request.power_dbm <= 30:
         raise HTTPException(status_code=400, detail="Power must be 0-30 dBm")
 
-    success = await rfid_reader_service.set_power(request.power_dbm)
+    reader = get_reader(reader_id)
+    success = await reader.set_power(request.power_dbm)
     if success:
         return {"status": "success", "power_dbm": request.power_dbm}
     raise HTTPException(status_code=500, detail="Failed to set power")
@@ -327,13 +368,15 @@ async def set_power(
 @router.post("/read-memory")
 async def read_tag_memory(
     request: MemoryReadRequest,
+    reader_id: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user),
     _: None = Depends(
         requires_any_role(["SUPER_ADMIN", "NETWORK_MANAGER", "STORE_MANAGER", "EMPLOYEE"])
     ),
 ):
     """Read tag memory bank (TID, User, etc)."""
-    data = await rfid_reader_service.read_tag_memory(
+    reader = get_reader(reader_id)
+    data = await reader.read_tag_memory(
         request.mem_bank, request.start_addr, request.word_count
     )
     if data:
@@ -360,22 +403,26 @@ class RssiFilterRequest(BaseModel):
 
 @router.get("/network")
 async def get_network(
+    reader_id: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user),
     _: None = Depends(requires_any_role(["SUPER_ADMIN", "NETWORK_MANAGER"])),
 ):
     """Get current network configuration."""
-    config = await rfid_reader_service.get_network_config()
+    reader = get_reader(reader_id)
+    config = await reader.get_network_config()
     return config
 
 
 @router.post("/network")
 async def set_network(
     request: NetworkRequest,
+    reader_id: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user),
     _: None = Depends(requires_any_role(["SUPER_ADMIN"])),
 ):
     """Set network configuration. Requires device restart to take effect."""
-    success = await rfid_reader_service.set_network_config(
+    reader = get_reader(reader_id)
+    success = await reader.set_network_config(
         request.ip, request.subnet, request.gateway, request.port
     )
     if success:
@@ -389,11 +436,13 @@ async def set_network(
 @router.post("/rssi-filter")
 async def set_rssi_filter(
     request: RssiFilterRequest,
+    reader_id: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user),
     _: None = Depends(requires_any_role(["SUPER_ADMIN", "NETWORK_MANAGER"])),
 ):
     """Set RSSI filter threshold for antenna."""
-    success = await rfid_reader_service.set_rssi_filter(request.antenna, request.threshold)
+    reader = get_reader(reader_id)
+    success = await reader.set_rssi_filter(request.antenna, request.threshold)
     if success:
         return {
             "status": "success",
@@ -405,11 +454,13 @@ async def set_rssi_filter(
 
 @router.get("/config")
 async def get_all_config(
+    reader_id: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user),
     _: None = Depends(requires_any_role(["SUPER_ADMIN", "NETWORK_MANAGER"])),
 ):
     """Get all device parameters."""
-    params = await rfid_reader_service.get_all_params()
+    reader = get_reader(reader_id)
+    params = await reader.get_all_params()
     return params
 
 
@@ -426,22 +477,26 @@ class GpioRequest(BaseModel):
 
 @router.get("/gpio/levels")
 async def get_gpio_levels(
+    reader_id: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user),
     _: None = Depends(requires_any_role(["SUPER_ADMIN", "NETWORK_MANAGER"])),
 ):
     """Get current GPIO pin levels."""
-    levels = await rfid_reader_service.get_gpio_levels()
+    reader = get_reader(reader_id)
+    levels = await reader.get_gpio_levels()
     return {"gpio": levels}
 
 
 @router.post("/gpio/config")
 async def set_gpio(
     request: GpioRequest,
+    reader_id: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user),
     _: None = Depends(requires_any_role(["SUPER_ADMIN"])),
 ):
     """Configure GPIO pin."""
-    success = await rfid_reader_service.set_gpio(request.pin, request.direction, request.level)
+    reader = get_reader(reader_id)
+    success = await reader.set_gpio(request.pin, request.direction, request.level)
     if success:
         return {"status": "success", "pin": request.pin}
     raise HTTPException(status_code=500, detail="Failed to configure GPIO")
@@ -460,6 +515,7 @@ class RelayRequest(BaseModel):
 async def control_relay(
     relay_num: int,
     request: RelayRequest,
+    reader_id: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user),
     _: None = Depends(
         requires_any_role(["SUPER_ADMIN", "NETWORK_MANAGER", "STORE_MANAGER", "EMPLOYEE"])
@@ -469,7 +525,8 @@ async def control_relay(
     if relay_num not in [1, 2]:
         raise HTTPException(status_code=400, detail="Relay must be 1 or 2")
 
-    success = await rfid_reader_service.control_relay(relay_num, request.close)
+    reader = get_reader(reader_id)
+    success = await reader.control_relay(relay_num, request.close)
     if success:
         return {"status": "success", "relay": relay_num, "closed": request.close}
     raise HTTPException(status_code=500, detail="Failed to control relay")
@@ -488,24 +545,28 @@ class GateConfigRequest(BaseModel):
 
 @router.get("/gate/status")
 async def get_gate_status(
+    reader_id: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user),
     _: None = Depends(
         requires_any_role(["SUPER_ADMIN", "NETWORK_MANAGER", "STORE_MANAGER", "EMPLOYEE"])
     ),
 ):
     """Get gate detection status."""
-    status = await rfid_reader_service.get_gate_status()
+    reader = get_reader(reader_id)
+    status = await reader.get_gate_status()
     return status
 
 
 @router.post("/gate/config")
 async def set_gate_config(
     request: GateConfigRequest,
+    reader_id: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user),
     _: None = Depends(requires_any_role(["SUPER_ADMIN", "NETWORK_MANAGER"])),
 ):
     """Configure gate detection mode."""
-    success = await rfid_reader_service.set_gate_config(
+    reader = get_reader(reader_id)
+    success = await reader.set_gate_config(
         request.mode, request.sensitivity, request.direction_detect
     )
     if success:
@@ -531,11 +592,13 @@ class SelectTagRequest(BaseModel):
 @router.post("/query-params")
 async def set_query_params(
     request: QueryParamRequest,
+    reader_id: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user),
     _: None = Depends(requires_any_role(["SUPER_ADMIN", "NETWORK_MANAGER"])),
 ):
     """Set Query command parameters for inventory optimization."""
-    success = await rfid_reader_service.set_query_params(
+    reader = get_reader(reader_id)
+    success = await reader.set_query_params(
         request.q_value, request.session, request.target
     )
     if success:
@@ -546,13 +609,15 @@ async def set_query_params(
 @router.post("/select-tag")
 async def select_tag(
     request: SelectTagRequest,
+    reader_id: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user),
     _: None = Depends(
         requires_any_role(["SUPER_ADMIN", "NETWORK_MANAGER", "STORE_MANAGER", "EMPLOYEE"])
     ),
 ):
     """Select specific tag for subsequent operations."""
-    success = await rfid_reader_service.select_tag(request.epc_mask)
+    reader = get_reader(reader_id)
+    success = await reader.select_tag(request.epc_mask)
     if success:
         return {"status": "success", "epc_mask": request.epc_mask}
     raise HTTPException(status_code=500, detail="Failed to select tag")

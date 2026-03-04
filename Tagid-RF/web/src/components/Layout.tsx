@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
 import styled from 'styled-components';
 import { TopBar } from './TopBar';
 import { Sidebar } from './Sidebar';
@@ -34,11 +34,18 @@ const Main = styled.main`
 `;
 
 export function Layout({ children, showNav = true }: LayoutProps) {
+  const [isSidebarOpen, setSidebarOpen] = useState(false);
+
   return (
     <LayoutContainer>
-      {showNav && <TopBar />}
+      {showNav && <TopBar onMenuClick={() => setSidebarOpen(true)} />}
       <ContentWrapper>
-        {showNav && <Sidebar />}
+        {showNav && (
+          <Sidebar
+            isOpen={isSidebarOpen}
+            onClose={() => setSidebarOpen(false)}
+          />
+        )}
         <Main>{children}</Main>
       </ContentWrapper>
     </LayoutContainer>

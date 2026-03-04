@@ -5,7 +5,7 @@ type WebSocketStatus = 'connecting' | 'connected' | 'disconnected' | 'error';
 
 interface UseWebSocketOptions {
     url: string;
-    onMessage?: (data: any) => void;
+    onMessage?: (data: unknown) => void;
     autoConnect?: boolean;
 }
 
@@ -14,6 +14,7 @@ export function useWebSocket({ url, onMessage, autoConnect = true }: UseWebSocke
     const wsRef = useRef<WebSocket | null>(null);
     const reconnectTimeoutRef = useRef<number | undefined>(undefined);
     const isExplicitlyDisconnected = useRef(false);
+    const connectRef = useRef<(() => void) | undefined>(undefined); // Fix: Explicitly type connectRef
 
     // Use ref for onMessage to avoid reconnecting when callback identity changes
     const onMessageRef = useRef(onMessage);
@@ -86,7 +87,7 @@ export function useWebSocket({ url, onMessage, autoConnect = true }: UseWebSocke
                 if (autoConnect) {
                     console.log('WS will attempt to reconnect in 3s...');
                     reconnectTimeoutRef.current = window.setTimeout(() => {
-                        connect();
+                        connectRef.current?.();
                     }, 3000);
                 }
             };
@@ -112,7 +113,11 @@ export function useWebSocket({ url, onMessage, autoConnect = true }: UseWebSocke
         }
     }, [url, autoConnect]);
 
-    const send = useCallback((data: any) => {
+    useEffect(() => {
+        connectRef.current = connect;
+    }, [connect]);
+
+    const send = useCallback((data: unknown) => {
         if (wsRef.current?.readyState === WebSocket.OPEN) {
             wsRef.current.send(JSON.stringify(data));
         } else {
@@ -122,6 +127,7 @@ export function useWebSocket({ url, onMessage, autoConnect = true }: UseWebSocke
 
     useEffect(() => {
         if (autoConnect) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             connect();
         }
         return () => {

@@ -101,20 +101,32 @@ async def lifespan(app: FastAPI):
     # except Exception as e:
     #     logger.error(f"Error connecting to RFID reader: {e}")
 
-    # Auto-connect to RFID reader on startup (Non-blocking)
+    # Auto-connect to RFID readers on startup (Non-blocking)
     # We use a background task so we don't block the server startup / health check
     async def connect_rfid_background():
         try:
+            from app.services.rfid_reader import rfid_reader_manager
             # Short initial delay to let server start
             await asyncio.sleep(2)
-            connected = await rfid_reader_service.connect()
-            if connected:
-                logger.info("RFID reader initialized successfully")
-                await rfid_reader_service.start_scanning()
-            else:
-                logger.warning("Failed to initialize RFID reader (Background task)")
+            
+            # Load readers from DB
+            await rfid_reader_manager.load_readers_from_db()
+            
+            # Get all readers, or fallback to default if DB is empty
+            readers = rfid_reader_manager.get_all_readers()
+            if not readers:
+                reader = rfid_reader_manager.get_reader()
+                readers = [reader] if reader else []
+                
+            for reader in readers:
+                connected = await reader.connect()
+                if connected:
+                    logger.info(f"RFID reader {reader.name} initialized successfully at {reader.reader_ip}")
+                    await reader.start_scanning()
+                else:
+                    logger.warning(f"Failed to initialize RFID reader {reader.name} at {reader.reader_ip} (Background task)")
         except Exception as e:
-            logger.error(f"Error initializing RFID reader in background: {e}")
+            logger.error(f"Error initializing RFID readers in background: {e}")
 
     # Fire and forget the connection attempt
     asyncio.create_task(connect_rfid_background())
@@ -135,9 +147,11 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.error(f"Error stopping tag listener: {e}")
 
-    # Disconnect RFID reader
+    # Disconnect RFID readers
     try:
-        await rfid_reader_service.disconnect()
+        from app.services.rfid_reader import rfid_reader_manager
+        for reader in rfid_reader_manager.get_all_readers():
+            await reader.disconnect()
     except Exception as e:
         logger.error(f"Error disconnecting RFID reader: {e}")
 

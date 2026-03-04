@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import styled from 'styled-components';
 import { Layout } from '@/components/Layout';
 import { QRGenerator } from '@/components/QRGenerator';
@@ -231,185 +231,185 @@ const Select = styled.select`
 `;
 
 export function ContainerPage() {
-    const { t, formatPrice } = useTranslation();
-    const {
-        containers,
-        addContainer,
-        removeContainer,
-        products,
-        getProductById,
-        addProductToContainer,
-        removeProductFromContainer
-    } = useStore();
+  const { t, formatPrice } = useTranslation();
+  const {
+    containers,
+    addContainer,
+    removeContainer,
+    products,
+    getProductById,
+    addProductToContainer,
+    removeProductFromContainer
+  } = useStore();
 
-    const [name, setName] = useState('');
-    const [barcode, setBarcode] = useState('');
-    const [selectedContainer, setSelectedContainer] = useState<string | null>(null);
-    const [showQRModal, setShowQRModal] = useState(false);
-    const [qrValue, setQrValue] = useState('');
-    const [selectedProductId, setSelectedProductId] = useState('');
+  const [name, setName] = useState('');
+  const [barcode, setBarcode] = useState('');
+  const [selectedContainer, setSelectedContainer] = useState<string | null>(null);
+  const [showQRModal, setShowQRModal] = useState(false);
+  const [qrValue, setQrValue] = useState('');
+  const [selectedProductId, setSelectedProductId] = useState('');
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (name && barcode) {
-            addContainer({
-                name,
-                barcode,
-                products: [],
-            });
-            setName('');
-            setBarcode('');
-        }
-    };
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (name && barcode) {
+      addContainer({
+        name,
+        barcode,
+        products: [],
+      });
+      setName('');
+      setBarcode('');
+    }
+  };
 
-    const handleShowQR = (containerBarcode: string) => {
-        setQrValue(containerBarcode);
-        setShowQRModal(true);
-    };
+  const handleShowQR = (containerBarcode: string) => {
+    setQrValue(containerBarcode);
+    setShowQRModal(true);
+  };
 
-    const handleAddProductToContainer = () => {
-        if (selectedContainer && selectedProductId) {
-            addProductToContainer(selectedContainer, selectedProductId, 1);
-            setSelectedProductId('');
-        }
-    };
+  const handleAddProductToContainer = () => {
+    if (selectedContainer && selectedProductId) {
+      addProductToContainer(selectedContainer, selectedProductId, 1);
+      setSelectedProductId('');
+    }
+  };
 
-    const selectedContainerData = selectedContainer
-        ? containers.find(c => c.id === selectedContainer)
-        : null;
+  const selectedContainerData = selectedContainer
+    ? containers.find(c => c.id === selectedContainer)
+    : null;
 
-    return (
-        <Layout>
-            <Container>
-                <Title>🛁 {t('containers.title')}</Title>
+  return (
+    <Layout>
+      <Container>
+        <Title>🛁 {t('containers.title')}</Title>
 
-                <Grid>
-                    {/* Create New Container */}
-                    <Section>
-                        <SectionTitle>➕ {t('containers.create')}</SectionTitle>
-                        <Form onSubmit={handleSubmit}>
-                            <FormGroup>
-                                <Label>{t('containers.name')}</Label>
-                                <Input
-                                    type="text"
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
-                                    placeholder="e.g., אמבטיה A1"
-                                />
-                            </FormGroup>
-                            <FormGroup>
-                                <Label>{t('containers.barcode')}</Label>
-                                <Input
-                                    type="text"
-                                    value={barcode}
-                                    onChange={(e) => setBarcode(e.target.value)}
-                                    placeholder="e.g., CONTAINER-001"
-                                />
-                            </FormGroup>
-                            <Button type="submit" disabled={!name || !barcode}>
-                                {t('containers.create')}
-                            </Button>
-                        </Form>
-                    </Section>
+        <Grid>
+          {/* Create New Container */}
+          <Section>
+            <SectionTitle>➕ {t('containers.create')}</SectionTitle>
+            <Form onSubmit={handleSubmit}>
+              <FormGroup>
+                <Label>{t('containers.name')}</Label>
+                <Input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g., אמבטיה A1"
+                />
+              </FormGroup>
+              <FormGroup>
+                <Label>{t('containers.barcode')}</Label>
+                <Input
+                  type="text"
+                  value={barcode}
+                  onChange={(e) => setBarcode(e.target.value)}
+                  placeholder="e.g., CONTAINER-001"
+                />
+              </FormGroup>
+              <Button type="submit" disabled={!name || !barcode}>
+                {t('containers.create')}
+              </Button>
+            </Form>
+          </Section>
 
-                    {/* Container List */}
-                    <Section>
-                        <SectionTitle>📦 {t('containers.title')}</SectionTitle>
-                        {containers.length === 0 ? (
-                            <EmptyState>{t('containers.empty')}</EmptyState>
-                        ) : (
-                            <ContainerList>
-                                {containers.map((container) => (
-                                    <ContainerCard key={container.id}>
-                                        <ContainerInfo>
-                                            <ContainerName>{container.name}</ContainerName>
-                                            <ContainerBarcode>{container.barcode}</ContainerBarcode>
-                                        </ContainerInfo>
-                                        <ProductCount>
-                                            {container.products.reduce((sum, p) => sum + p.qty, 0)} {t('containers.products')}
-                                        </ProductCount>
-                                        <ActionButtons>
-                                            <IconButton onClick={() => setSelectedContainer(container.id)} title="Edit">
-                                                ✏️
-                                            </IconButton>
-                                            <IconButton onClick={() => handleShowQR(container.barcode)} title="QR">
-                                                📱
-                                            </IconButton>
-                                            <IconButton onClick={() => removeContainer(container.id)} title="Delete">
-                                                🗑️
-                                            </IconButton>
-                                        </ActionButtons>
-                                    </ContainerCard>
-                                ))}
-                            </ContainerList>
-                        )}
-                    </Section>
-                </Grid>
+          {/* Container List */}
+          <Section>
+            <SectionTitle>📦 {t('containers.title')}</SectionTitle>
+            {containers.length === 0 ? (
+              <EmptyState>{t('containers.empty')}</EmptyState>
+            ) : (
+              <ContainerList>
+                {containers.map((container) => (
+                  <ContainerCard key={container.id}>
+                    <ContainerInfo>
+                      <ContainerName>{container.name}</ContainerName>
+                      <ContainerBarcode>{container.barcode}</ContainerBarcode>
+                    </ContainerInfo>
+                    <ProductCount>
+                      {container.products.reduce((sum, p) => sum + p.qty, 0)} {t('containers.products')}
+                    </ProductCount>
+                    <ActionButtons>
+                      <IconButton onClick={() => setSelectedContainer(container.id)} title="Edit">
+                        ✏️
+                      </IconButton>
+                      <IconButton onClick={() => handleShowQR(container.barcode)} title="QR">
+                        📱
+                      </IconButton>
+                      <IconButton onClick={() => removeContainer(container.id)} title="Delete">
+                        🗑️
+                      </IconButton>
+                    </ActionButtons>
+                  </ContainerCard>
+                ))}
+              </ContainerList>
+            )}
+          </Section>
+        </Grid>
 
-                {/* Edit Container Modal */}
-                <Modal $show={!!selectedContainer} onClick={() => setSelectedContainer(null)}>
-                    <ModalContent onClick={(e) => e.stopPropagation()}>
-                        <ModalHeader>
-                            <h2>{selectedContainerData?.name}</h2>
-                            <CloseButton onClick={() => setSelectedContainer(null)}>×</CloseButton>
-                        </ModalHeader>
+        {/* Edit Container Modal */}
+        <Modal $show={!!selectedContainer} onClick={() => setSelectedContainer(null)}>
+          <ModalContent onClick={(e) => e.stopPropagation()}>
+            <ModalHeader>
+              <h2>{selectedContainerData?.name}</h2>
+              <CloseButton onClick={() => setSelectedContainer(null)}>×</CloseButton>
+            </ModalHeader>
 
-                        <FormGroup>
-                            <Label>{t('containers.addProduct')}</Label>
-                            <div style={{ display: 'flex', gap: '8px' }}>
-                                <Select
-                                    value={selectedProductId}
-                                    onChange={(e) => setSelectedProductId(e.target.value)}
-                                >
-                                    <option value="">-- Select Product --</option>
-                                    {products.map((product) => (
-                                        <option key={product.id} value={product.id}>
-                                            {product.name} ({formatPrice(product.priceInCents)})
-                                        </option>
-                                    ))}
-                                </Select>
-                                <Button
-                                    type="button"
-                                    onClick={handleAddProductToContainer}
-                                    disabled={!selectedProductId}
-                                >
-                                    +
-                                </Button>
-                            </div>
-                        </FormGroup>
+            <FormGroup>
+              <Label>{t('containers.addProduct')}</Label>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <Select
+                  value={selectedProductId}
+                  onChange={(e) => setSelectedProductId(e.target.value)}
+                >
+                  <option value="">-- Select Product --</option>
+                  {products.map((product) => (
+                    <option key={product.id} value={product.id}>
+                      {product.name} ({formatPrice(product.priceInCents)})
+                    </option>
+                  ))}
+                </Select>
+                <Button
+                  type="button"
+                  onClick={handleAddProductToContainer}
+                  disabled={!selectedProductId}
+                >
+                  +
+                </Button>
+              </div>
+            </FormGroup>
 
-                        <ProductList>
-                            {selectedContainerData?.products.map((item) => {
-                                const product = getProductById(item.productId);
-                                return (
-                                    <ProductItem key={item.productId}>
-                                        <span>{product?.name} × {item.qty}</span>
-                                        <IconButton
-                                            onClick={() => selectedContainer && removeProductFromContainer(selectedContainer, item.productId)}
-                                        >
-                                            🗑️
-                                        </IconButton>
-                                    </ProductItem>
-                                );
-                            })}
-                            {selectedContainerData?.products.length === 0 && (
-                                <EmptyState>No products in this container</EmptyState>
-                            )}
-                        </ProductList>
-                    </ModalContent>
-                </Modal>
+            <ProductList>
+              {selectedContainerData?.products.map((item) => {
+                const product = getProductById(item.productId);
+                return (
+                  <ProductItem key={item.productId}>
+                    <span>{product?.name} × {item.qty}</span>
+                    <IconButton
+                      onClick={() => selectedContainer && removeProductFromContainer(selectedContainer, item.productId)}
+                    >
+                      🗑️
+                    </IconButton>
+                  </ProductItem>
+                );
+              })}
+              {selectedContainerData?.products.length === 0 && (
+                <EmptyState>No products in this container</EmptyState>
+              )}
+            </ProductList>
+          </ModalContent>
+        </Modal>
 
-                {/* QR Code Modal */}
-                <Modal $show={showQRModal} onClick={() => setShowQRModal(false)}>
-                    <ModalContent onClick={(e) => e.stopPropagation()}>
-                        <ModalHeader>
-                            <h2>{t('containers.generateQR')}</h2>
-                            <CloseButton onClick={() => setShowQRModal(false)}>×</CloseButton>
-                        </ModalHeader>
-                        <QRGenerator initialValue={qrValue} />
-                    </ModalContent>
-                </Modal>
-            </Container>
-        </Layout>
-    );
+        {/* QR Code Modal */}
+        <Modal $show={showQRModal} onClick={() => setShowQRModal(false)}>
+          <ModalContent onClick={(e) => e.stopPropagation()}>
+            <ModalHeader>
+              <h2>{t('containers.generateQR')}</h2>
+              <CloseButton onClick={() => setShowQRModal(false)}>×</CloseButton>
+            </ModalHeader>
+            <QRGenerator initialValue={qrValue} />
+          </ModalContent>
+        </Modal>
+      </Container>
+    </Layout>
+  );
 }

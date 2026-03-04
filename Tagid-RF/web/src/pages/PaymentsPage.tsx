@@ -94,12 +94,12 @@ const Button = styled.button<{ $variant?: 'primary' | 'success' | 'danger' }>`
   cursor: pointer;
   transition: all 0.2s;
   background: ${props => {
-        switch (props.$variant) {
-            case 'success': return theme.colors.success;
-            case 'danger': return theme.colors.error;
-            default: return theme.colors.primary;
-        }
-    }};
+    switch (props.$variant) {
+      case 'success': return theme.colors.success;
+      case 'danger': return theme.colors.error;
+      default: return theme.colors.primary;
+    }
+  }};
   color: white;
   
   &:hover:not(:disabled) {
@@ -263,21 +263,21 @@ const StatusBadge = styled.span<{ $status: string }>`
   font-size: 0.75rem;
   font-weight: 500;
   background: ${props => {
-        switch (props.$status) {
-            case 'verified': return '#dcfce7';
-            case 'pending': return '#fef3c7';
-            case 'failed': return '#fee2e2';
-            default: return '#f1f5f9';
-        }
-    }};
+    switch (props.$status) {
+      case 'verified': return '#dcfce7';
+      case 'pending': return '#fef3c7';
+      case 'failed': return '#fee2e2';
+      default: return '#f1f5f9';
+    }
+  }};
   color: ${props => {
-        switch (props.$status) {
-            case 'verified': return '#166534';
-            case 'pending': return '#92400e';
-            case 'failed': return '#991b1b';
-            default: return theme.colors.textSecondary;
-        }
-    }};
+    switch (props.$status) {
+      case 'verified': return '#166534';
+      case 'pending': return '#92400e';
+      case 'failed': return '#991b1b';
+      default: return theme.colors.textSecondary;
+    }
+  }};
   margin-right: 0.5rem;
 `;
 
@@ -353,231 +353,231 @@ const ModalActions = styled.div`
 
 // Types
 interface BankAccount {
-    id: string;
-    name: string;
-    bankName: string;
-    accountNumber: string;
-    branch: string;
-    balance: number;
-    isDefault: boolean;
+  id: string;
+  name: string;
+  bankName: string;
+  accountNumber: string;
+  branch: string;
+  balance: number;
+  isDefault: boolean;
 }
 
 interface Transaction {
-    id: string;
-    description: string;
-    amount: number;
-    type: 'income' | 'expense';
-    date: string;
-    time: string;
-    status: 'verified' | 'pending' | 'failed';
-    paymentMethod: string;
+  id: string;
+  description: string;
+  amount: number;
+  type: 'income' | 'expense';
+  date: string;
+  time: string;
+  status: 'verified' | 'pending' | 'failed';
+  paymentMethod: string;
 }
 
 export function PaymentsPage() {
-    const { userRole } = useAuth();
-    const [showAddAccount, setShowAddAccount] = useState(false);
-    const [accounts, setAccounts] = useState<BankAccount[]>([]);
+  const { userRole } = useAuth();
+  const [showAddAccount, setShowAddAccount] = useState(false);
+  const [accounts, setAccounts] = useState<BankAccount[]>([]);
 
-    const [transactions] = useState<Transaction[]>([]);
+  const [transactions] = useState<Transaction[]>([]);
 
-    const [newAccount, setNewAccount] = useState({
-        name: '',
-        bankName: '',
-        accountNumber: '',
-        branch: '',
-    });
+  const [newAccount, setNewAccount] = useState({
+    name: '',
+    bankName: '',
+    accountNumber: '',
+    branch: '',
+  });
 
-    const stats = {
-        totalBalance: accounts.reduce((sum, a) => sum + a.balance, 0),
-        monthlyIncome: 0,
-        monthlyExpense: 0,
-        pendingVerification: transactions.filter(t => t.status === 'pending').length,
+  const stats = {
+    totalBalance: accounts.reduce((sum, a) => sum + a.balance, 0),
+    monthlyIncome: 0,
+    monthlyExpense: 0,
+    pendingVerification: transactions.filter(t => t.status === 'pending').length,
+  };
+
+  const handleAddAccount = () => {
+    const account: BankAccount = {
+      id: Date.now().toString(),
+      ...newAccount,
+      balance: 0,
+      isDefault: false,
     };
+    setAccounts([...accounts, account]);
+    setShowAddAccount(false);
+    setNewAccount({ name: '', bankName: '', accountNumber: '', branch: '' });
+  };
 
-    const handleAddAccount = () => {
-        const account: BankAccount = {
-            id: Date.now().toString(),
-            ...newAccount,
-            balance: 0,
-            isDefault: false,
-        };
-        setAccounts([...accounts, account]);
-        setShowAddAccount(false);
-        setNewAccount({ name: '', bankName: '', accountNumber: '', branch: '' });
-    };
+  const handleVerifyTransaction = async (transactionId: string) => {
+    // In a real app, this would call the backend API
+    console.log('Verifying transaction:', transactionId);
+    alert(`עסקה ${transactionId} אומתה בהצלחה`);
+  };
 
-    const handleVerifyTransaction = async (transactionId: string) => {
-        // In a real app, this would call the backend API
-        console.log('Verifying transaction:', transactionId);
-        alert(`עסקה ${transactionId} אומתה בהצלחה`);
-    };
+  const canManage = userRole === 'SUPER_ADMIN' || userRole === 'NETWORK_ADMIN' || userRole === 'STORE_MANAGER';
 
-    const canManage = userRole === 'SUPER_ADMIN' || userRole === 'NETWORK_ADMIN' || userRole === 'STORE_MANAGER';
-
-    if (!canManage) {
-        return (
-            <Layout>
-                <Container>
-                    <div style={{ textAlign: 'center', padding: '4rem' }}>
-                        <h2>אין הרשאה</h2>
-                        <p>רק מנהלים יכולים לגשת לדף זה</p>
-                    </div>
-                </Container>
-            </Layout>
-        );
-    }
-
+  if (!canManage) {
     return (
-        <Layout>
-            <Container>
-                <Header>
-                    <div>
-                        <Title>ניהול תשלומים</Title>
-                        <Subtitle>חשבונות בנק, אימות עסקאות, ומעקב פיננסי</Subtitle>
-                    </div>
-                    <Button onClick={() => setShowAddAccount(true)}>
-                        <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>add</span>
-                        הוסף חשבון
-                    </Button>
-                </Header>
-
-                {/* Stats */}
-                <StatsGrid>
-                    <StatCard>
-                        <StatLabel>סה"כ יתרה</StatLabel>
-                        <StatValue>₪{stats.totalBalance.toLocaleString()}</StatValue>
-                        <StatTrend $positive={true}>אין נתונים להשוואה</StatTrend>
-                    </StatCard>
-                    <StatCard>
-                        <StatLabel>הכנסות החודש</StatLabel>
-                        <StatValue style={{ color: theme.colors.success }}>₪{stats.monthlyIncome.toLocaleString()}</StatValue>
-                    </StatCard>
-                    <StatCard>
-                        <StatLabel>הוצאות החודש</StatLabel>
-                        <StatValue style={{ color: theme.colors.error }}>₪{stats.monthlyExpense.toLocaleString()}</StatValue>
-                    </StatCard>
-                    <StatCard>
-                        <StatLabel>ממתינות לאימות</StatLabel>
-                        <StatValue style={{ color: theme.colors.warning }}>{stats.pendingVerification}</StatValue>
-                    </StatCard>
-                </StatsGrid>
-
-                {/* Main Content */}
-                <Grid>
-                    {/* Bank Accounts */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>
-                                <span className="material-symbols-outlined">account_balance</span>
-                                חשבונות בנק
-                            </CardTitle>
-                        </CardHeader>
-                        <AccountList>
-                            {accounts.map(account => (
-                                <AccountItem key={account.id}>
-                                    <AccountInfo>
-                                        <AccountName>
-                                            {account.name}
-                                            {account.isDefault && <StatusBadge $status="verified">ברירת מחדל</StatusBadge>}
-                                        </AccountName>
-                                        <AccountNumber>{account.bankName} • {account.accountNumber}</AccountNumber>
-                                    </AccountInfo>
-                                    <AccountBalance $positive={account.balance > 0}>
-                                        ₪{account.balance.toLocaleString()}
-                                    </AccountBalance>
-                                </AccountItem>
-                            ))}
-                        </AccountList>
-                    </Card>
-
-                    {/* Recent Transactions */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>📋 עסקאות אחרונות</CardTitle>
-                            <SmallButton>צפה בכל</SmallButton>
-                        </CardHeader>
-                        <TransactionList>
-                            {transactions.map(txn => (
-                                <TransactionItem key={txn.id}>
-                                    <TransactionInfo>
-                                        <TransactionDesc>
-                                            <StatusBadge $status={txn.status}>
-                                                {txn.status === 'verified' ? 'מאומת' : txn.status === 'pending' ? 'ממתין' : 'נכשל'}
-                                            </StatusBadge>
-                                            {txn.description}
-                                        </TransactionDesc>
-                                        <TransactionMeta>{txn.date} • {txn.time} • {txn.paymentMethod}</TransactionMeta>
-                                    </TransactionInfo>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                                        <TransactionAmount $type={txn.type}>
-                                            {txn.type === 'income' ? '+' : '-'}₪{txn.amount}
-                                        </TransactionAmount>
-                                        {txn.status === 'pending' && (
-                                            <SmallButton onClick={() => handleVerifyTransaction(txn.id)}>
-                                                ✓ אמת
-                                            </SmallButton>
-                                        )}
-                                    </div>
-                                </TransactionItem>
-                            ))}
-                        </TransactionList>
-                    </Card>
-                </Grid>
-
-                {/* Add Account Modal */}
-                {showAddAccount && (
-                    <Modal onClick={() => setShowAddAccount(false)}>
-                        <ModalContent onClick={e => e.stopPropagation()}>
-                            <ModalTitle>הוסף חשבון בנק</ModalTitle>
-                            <FormGroup>
-                                <Label>שם החשבון</Label>
-                                <Input
-                                    value={newAccount.name}
-                                    onChange={e => setNewAccount({ ...newAccount, name: e.target.value })}
-                                    placeholder="לדוגמה: חשבון ראשי"
-                                />
-                            </FormGroup>
-                            <FormGroup>
-                                <Label>בנק</Label>
-                                <Select
-                                    value={newAccount.bankName}
-                                    onChange={e => setNewAccount({ ...newAccount, bankName: e.target.value })}
-                                >
-                                    <option value="">בחר בנק...</option>
-                                    <option value="בנק לאומי">בנק לאומי</option>
-                                    <option value="בנק הפועלים">בנק הפועלים</option>
-                                    <option value="בנק דיסקונט">בנק דיסקונט</option>
-                                    <option value="בנק מזרחי">בנק מזרחי טפחות</option>
-                                </Select>
-                            </FormGroup>
-                            <FormGroup>
-                                <Label>מספר חשבון</Label>
-                                <Input
-                                    value={newAccount.accountNumber}
-                                    onChange={e => setNewAccount({ ...newAccount, accountNumber: e.target.value })}
-                                    placeholder="XX-XXX-XXXXXX"
-                                />
-                            </FormGroup>
-                            <FormGroup>
-                                <Label>סניף</Label>
-                                <Input
-                                    value={newAccount.branch}
-                                    onChange={e => setNewAccount({ ...newAccount, branch: e.target.value })}
-                                    placeholder="מספר סניף"
-                                />
-                            </FormGroup>
-                            <ModalActions>
-                                <Button $variant="danger" onClick={() => setShowAddAccount(false)}>
-                                    ביטול
-                                </Button>
-                                <Button $variant="success" onClick={handleAddAccount}>
-                                    שמור
-                                </Button>
-                            </ModalActions>
-                        </ModalContent>
-                    </Modal>
-                )}
-            </Container>
-        </Layout>
+      <Layout>
+        <Container>
+          <div style={{ textAlign: 'center', padding: '4rem' }}>
+            <h2>אין הרשאה</h2>
+            <p>רק מנהלים יכולים לגשת לדף זה</p>
+          </div>
+        </Container>
+      </Layout>
     );
+  }
+
+  return (
+    <Layout>
+      <Container>
+        <Header>
+          <div>
+            <Title>ניהול תשלומים</Title>
+            <Subtitle>חשבונות בנק, אימות עסקאות, ומעקב פיננסי</Subtitle>
+          </div>
+          <Button onClick={() => setShowAddAccount(true)}>
+            <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>add</span>
+            הוסף חשבון
+          </Button>
+        </Header>
+
+        {/* Stats */}
+        <StatsGrid>
+          <StatCard>
+            <StatLabel>סה&quot;כ יתרה</StatLabel>
+            <StatValue>₪{stats.totalBalance.toLocaleString()}</StatValue>
+            <StatTrend $positive={true}>אין נתונים להשוואה</StatTrend>
+          </StatCard>
+          <StatCard>
+            <StatLabel>הכנסות החודש</StatLabel>
+            <StatValue style={{ color: theme.colors.success }}>₪{stats.monthlyIncome.toLocaleString()}</StatValue>
+          </StatCard>
+          <StatCard>
+            <StatLabel>הוצאות החודש</StatLabel>
+            <StatValue style={{ color: theme.colors.error }}>₪{stats.monthlyExpense.toLocaleString()}</StatValue>
+          </StatCard>
+          <StatCard>
+            <StatLabel>ממתינות לאימות</StatLabel>
+            <StatValue style={{ color: theme.colors.warning }}>{stats.pendingVerification}</StatValue>
+          </StatCard>
+        </StatsGrid>
+
+        {/* Main Content */}
+        <Grid>
+          {/* Bank Accounts */}
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                <span className="material-symbols-outlined">account_balance</span>
+                חשבונות בנק
+              </CardTitle>
+            </CardHeader>
+            <AccountList>
+              {accounts.map(account => (
+                <AccountItem key={account.id}>
+                  <AccountInfo>
+                    <AccountName>
+                      {account.name}
+                      {account.isDefault && <StatusBadge $status="verified">ברירת מחדל</StatusBadge>}
+                    </AccountName>
+                    <AccountNumber>{account.bankName} • {account.accountNumber}</AccountNumber>
+                  </AccountInfo>
+                  <AccountBalance $positive={account.balance > 0}>
+                    ₪{account.balance.toLocaleString()}
+                  </AccountBalance>
+                </AccountItem>
+              ))}
+            </AccountList>
+          </Card>
+
+          {/* Recent Transactions */}
+          <Card>
+            <CardHeader>
+              <CardTitle>📋 עסקאות אחרונות</CardTitle>
+              <SmallButton>צפה בכל</SmallButton>
+            </CardHeader>
+            <TransactionList>
+              {transactions.map(txn => (
+                <TransactionItem key={txn.id}>
+                  <TransactionInfo>
+                    <TransactionDesc>
+                      <StatusBadge $status={txn.status}>
+                        {txn.status === 'verified' ? 'מאומת' : txn.status === 'pending' ? 'ממתין' : 'נכשל'}
+                      </StatusBadge>
+                      {txn.description}
+                    </TransactionDesc>
+                    <TransactionMeta>{txn.date} • {txn.time} • {txn.paymentMethod}</TransactionMeta>
+                  </TransactionInfo>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                    <TransactionAmount $type={txn.type}>
+                      {txn.type === 'income' ? '+' : '-'}₪{txn.amount}
+                    </TransactionAmount>
+                    {txn.status === 'pending' && (
+                      <SmallButton onClick={() => handleVerifyTransaction(txn.id)}>
+                        ✓ אמת
+                      </SmallButton>
+                    )}
+                  </div>
+                </TransactionItem>
+              ))}
+            </TransactionList>
+          </Card>
+        </Grid>
+
+        {/* Add Account Modal */}
+        {showAddAccount && (
+          <Modal onClick={() => setShowAddAccount(false)}>
+            <ModalContent onClick={e => e.stopPropagation()}>
+              <ModalTitle>הוסף חשבון בנק</ModalTitle>
+              <FormGroup>
+                <Label>שם החשבון</Label>
+                <Input
+                  value={newAccount.name}
+                  onChange={e => setNewAccount({ ...newAccount, name: e.target.value })}
+                  placeholder="לדוגמה: חשבון ראשי"
+                />
+              </FormGroup>
+              <FormGroup>
+                <Label>בנק</Label>
+                <Select
+                  value={newAccount.bankName}
+                  onChange={e => setNewAccount({ ...newAccount, bankName: e.target.value })}
+                >
+                  <option value="">בחר בנק...</option>
+                  <option value="בנק לאומי">בנק לאומי</option>
+                  <option value="בנק הפועלים">בנק הפועלים</option>
+                  <option value="בנק דיסקונט">בנק דיסקונט</option>
+                  <option value="בנק מזרחי">בנק מזרחי טפחות</option>
+                </Select>
+              </FormGroup>
+              <FormGroup>
+                <Label>מספר חשבון</Label>
+                <Input
+                  value={newAccount.accountNumber}
+                  onChange={e => setNewAccount({ ...newAccount, accountNumber: e.target.value })}
+                  placeholder="XX-XXX-XXXXXX"
+                />
+              </FormGroup>
+              <FormGroup>
+                <Label>סניף</Label>
+                <Input
+                  value={newAccount.branch}
+                  onChange={e => setNewAccount({ ...newAccount, branch: e.target.value })}
+                  placeholder="מספר סניף"
+                />
+              </FormGroup>
+              <ModalActions>
+                <Button $variant="danger" onClick={() => setShowAddAccount(false)}>
+                  ביטול
+                </Button>
+                <Button $variant="success" onClick={handleAddAccount}>
+                  שמור
+                </Button>
+              </ModalActions>
+            </ModalContent>
+          </Modal>
+        )}
+      </Container>
+    </Layout>
+  );
 }

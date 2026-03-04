@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import styled from 'styled-components';
 import { LanguageSwitch } from './LanguageSwitch';
-import { useAuth, UserRole } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/AuthContext';
+import { UserRole } from '@/types/auth';
 import { useTranslation } from '@/hooks/useTranslation';
 
 const Header = styled.header`
@@ -31,8 +32,9 @@ const LeftSection = styled.div`
 `;
 
 const PageTitle = styled.h1`
-  font-size: ${props => props.theme.typography.fontSize.lg};
-  font-weight: ${props => props.theme.typography.fontWeight.semibold};
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  font-size: ${props => (props.theme.typography.fontSize as any)['xl']};
+  font-weight: ${props => props.theme.typography.fontWeight.bold};
   color: ${props => props.theme.colors.text};
   margin: 0;
 `;
@@ -135,7 +137,27 @@ const MaterialIcon = ({ name, size = 18 }: { name: string; size?: number }) => (
   <span className="material-symbols-outlined" style={{ fontSize: size }}>{name}</span>
 );
 
-export function TopBar() {
+const MenuButton = styled.button`
+  display: none;
+  background: none;
+  border: none;
+  color: ${props => props.theme.colors.text};
+  padding: 8px;
+  cursor: pointer;
+  margin-inline-end: 8px;
+
+  @media (max-width: ${props => props.theme.breakpoints.mobile}) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+`;
+
+interface TopBarProps {
+  onMenuClick?: () => void;
+}
+
+export function TopBar({ onMenuClick }: TopBarProps) {
   const { userRole, logout, login } = useAuth();
   const { t } = useTranslation();
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -170,6 +192,9 @@ export function TopBar() {
     <Header>
       <NavContainer>
         <LeftSection>
+          <MenuButton onClick={onMenuClick}>
+            <MaterialIcon name="menu" size={24} />
+          </MenuButton>
           <PageTitle>{t('app.title')}</PageTitle>
           <span style={{
             background: 'rgba(31, 78, 121, 0.08)',

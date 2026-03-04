@@ -2,14 +2,14 @@ import 'styled-components';
 
 declare module 'styled-components' {
   export interface DefaultTheme {
-    colors: Record<string, any>;
-    spacing: Record<string, any>;
-    typography: Record<string, any>;
-    breakpoints: Record<string, any>;
-    zIndex: Record<string, any>;
-    borderRadius: Record<string, any>;
-    transitions: Record<string, any>;
-    shadows: Record<string, any>;
-    [key: string]: any;
+    colors: Record<string, string | Record<string, string>>;
+    spacing: Record<string, string>;
+    typography: Record<string, string | Record<string, string | number>>;
+    breakpoints: Record<string, string>;
+    zIndex: Record<string, number>;
+    borderRadius: Record<string, string>;
+    transitions: Record<string, string>;
+    shadows: Record<string, string>;
+    [key: string]: unknown;
   }
 }

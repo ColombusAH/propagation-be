@@ -461,7 +461,7 @@ export function ExitGatePage() {
         <StatsGrid>
           <StatCard $color={theme.colors.primary}>
             <StatValue $color={theme.colors.primary}>{totalScans}</StatValue>
-            <StatLabel>סה"כ סריקות</StatLabel>
+            <StatLabel>סה&quot;כ סריקות</StatLabel>
           </StatCard>
           <StatCard $color={theme.colors.success}>
             <StatValue $color={theme.colors.success}>{paidScans}</StatValue>
@@ -508,7 +508,7 @@ export function ExitGatePage() {
                     </AlertRow>
                     <AlertRow>
                       <AlertLabel>מחיר:</AlertLabel>
-                      <AlertValue>{alert.productPrice.toFixed(2)} ש"ח</AlertValue>
+                      <AlertValue>{alert.productPrice.toFixed(2)} ש&quot;ח</AlertValue>
                     </AlertRow>
                     <AlertRow>
                       <AlertLabel>EPC:</AlertLabel>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { useNavigate } from 'react-router-dom';
 import { Layout } from '@/components/Layout';
@@ -12,6 +12,12 @@ const Container = styled.div`
   max-width: 800px;
   margin: 0 auto;
   width: 100%;
+  padding-bottom: 100px; // Space for fixed result
+  
+  @media (max-width: ${theme.breakpoints.mobile}) {
+    padding-left: ${theme.spacing.md};
+    padding-right: ${theme.spacing.md};
+  }
 `;
 
 const TitleRow = styled.div`
@@ -102,6 +108,12 @@ const Button = styled.button`
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  @media (max-width: ${theme.breakpoints.mobile}) {
+    width: 100%;
+    justify-content: center;
+    padding: ${theme.spacing.md};
   }
 `;
 

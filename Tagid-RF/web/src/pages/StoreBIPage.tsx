@@ -248,7 +248,7 @@ export function StoreBIPage() {
         <StatsGrid>
           <StatCard style={{ borderTop: `4px solid #1E293B` }}>
             <StatLabel>הכנסות כוללות</StatLabel>
-            <StatValue>{stats.totalRevenue.toLocaleString()} ש"ח</StatValue>
+            <StatValue>{stats.totalRevenue.toLocaleString()} ש&quot;ח</StatValue>
             <StatChange $positive>אין נתונים להשוואה</StatChange>
           </StatCard>
           <StatCard style={{ borderTop: `4px solid #3B82F6` }}>
@@ -258,7 +258,7 @@ export function StoreBIPage() {
           </StatCard>
           <StatCard style={{ borderTop: `4px solid #10B981` }}>
             <StatLabel>ממוצע לעסקה</StatLabel>
-            <StatValue>{stats.avgTransaction.toLocaleString()} ש"ח</StatValue>
+            <StatValue>{stats.avgTransaction.toLocaleString()} ש&quot;ח</StatValue>
             <StatChange $positive>אין נתונים להשוואה</StatChange>
           </StatCard>
           <StatCard style={{ borderTop: `4px solid #F59E0B` }}>
@@ -317,6 +317,8 @@ export function StoreBIPage() {
                     outerRadius={100}
                     paddingAngle={5}
                     dataKey="value"
+
+                    // eslint-disable-next-line react/prop-types, @typescript-eslint/no-explicit-any
                     label={(props: any) => `${props.name} ${(props.percent * 100).toFixed(0)}%`}
                   >
                     {categoryData.map((_, index) => (
@@ -384,7 +386,7 @@ export function StoreBIPage() {
                   <tr key={index}>
                     <Td>{product.name}</Td>
                     <Td>{product.sold}</Td>
-                    <Td>{product.revenue.toLocaleString()} ש"ח</Td>
+                    <Td>{product.revenue.toLocaleString()} ש&quot;ח</Td>
                   </tr>
                 ))}
               </tbody>

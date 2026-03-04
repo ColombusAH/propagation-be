@@ -13,12 +13,13 @@ test.describe('Authentication', () => {
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
         // Look for email/password inputs (common patterns)
-        const emailInput = page.getByPlaceholder(/email|אימייל/i).or(
+        await expect(page.getByPlaceholder(/email|אימייל/i).or(
             page.getByLabel(/email|אימייל/i)
-        );
-        const passwordInput = page.getByPlaceholder(/password|סיסמה/i).or(
+        )).toBeVisible();
+
+        await expect(page.getByPlaceholder(/password|סיסמה/i).or(
             page.getByLabel(/password|סיסמה/i)
-        );
+        )).toBeVisible();
 
         // At least check the page renders without errors
         await page.waitForLoadState('networkidle');

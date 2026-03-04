@@ -629,7 +629,7 @@ export function NotificationSettingsPage() {
                 {employees.length === 0 && (
                   <tr>
                     <Td colSpan={3} style={{ textAlign: 'center', padding: '2rem', color: theme.colors.textMuted }}>
-                      טרם נבחרו עובדים לקבלת התראות. לחץ על "הוסף עובד" כדי להתחיל.
+                      טרם נבחרו עובדים לקבלת התראות. לחץ על &quot;הוסף עובד&quot; כדי להתחיל.
                     </Td>
                   </tr>
                 )}

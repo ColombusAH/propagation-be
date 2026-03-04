@@ -265,136 +265,136 @@ const SuccessOverlay = styled.div`
 `;
 
 interface CartProduct {
-    id: string;
-    epc: string;
-    name: string;
-    price: number;
-    category: string;
+  id: string;
+  epc: string;
+  name: string;
+  price: number;
+  category: string;
 }
 
 export function CustomerCartPage() {
-    const [cartItems, setCartItems] = useState<CartProduct[]>([]);
-    const [isProcessing, setIsProcessing] = useState(false);
-    const [showSuccess, setShowSuccess] = useState(false);
+  const [cartItems, setCartItems] = useState<CartProduct[]>([]);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
 
-    const simulateScan = () => {
-        const products = [
-            { name: 'חולצת טי כחולה', price: 89.90, category: 'ביגוד' },
-            { name: 'מכנסי ג\'ינס', price: 199.90, category: 'ביגוד' },
-            { name: 'נעלי ספורט', price: 349.90, category: 'הנעלה' },
-            { name: 'שעון יד', price: 299.90, category: 'אביזרים' },
-            { name: 'תיק גב', price: 149.90, category: 'אביזרים' },
-        ];
+  const simulateScan = () => {
+    const products = [
+      { name: 'חולצת טי כחולה', price: 89.90, category: 'ביגוד' },
+      { name: 'מכנסי ג\'ינס', price: 199.90, category: 'ביגוד' },
+      { name: 'נעלי ספורט', price: 349.90, category: 'הנעלה' },
+      { name: 'שעון יד', price: 299.90, category: 'אביזרים' },
+      { name: 'תיק גב', price: 149.90, category: 'אביזרים' },
+    ];
 
-        const randomProduct = products[Math.floor(Math.random() * products.length)];
-        const newItem: CartProduct = {
-            id: crypto.randomUUID(),
-            epc: `E2${Math.random().toString(16).substring(2, 18).toUpperCase()}`,
-            name: randomProduct.name,
-            price: randomProduct.price,
-            category: randomProduct.category,
-        };
-
-        if (!cartItems.find(item => item.epc === newItem.epc)) {
-            setCartItems(prev => [...prev, newItem]);
-        }
+    const randomProduct = products[Math.floor(Math.random() * products.length)];
+    const newItem: CartProduct = {
+      id: crypto.randomUUID(),
+      epc: `E2${Math.random().toString(16).substring(2, 18).toUpperCase()}`,
+      name: randomProduct.name,
+      price: randomProduct.price,
+      category: randomProduct.category,
     };
 
-    const removeItem = (id: string) => {
-        setCartItems(prev => prev.filter(item => item.id !== id));
-    };
-
-    const totalAmount = cartItems.reduce((sum, item) => sum + item.price, 0);
-
-    const handlePayment = () => {
-        setIsProcessing(true);
-
-        setTimeout(() => {
-            setIsProcessing(false);
-            setShowSuccess(true);
-            setCartItems([]);
-
-            setTimeout(() => {
-                setShowSuccess(false);
-            }, 3000);
-        }, 2000);
-    };
-
-    if (showSuccess) {
-        return (
-            <SuccessOverlay>
-                <span className="material-symbols-outlined">check_circle</span>
-                <h1>התשלום הושלם!</h1>
-                <p>תודה על הקנייה</p>
-            </SuccessOverlay>
-        );
+    if (!cartItems.find(item => item.epc === newItem.epc)) {
+      setCartItems(prev => [...prev, newItem]);
     }
+  };
 
+  const removeItem = (id: string) => {
+    setCartItems(prev => prev.filter(item => item.id !== id));
+  };
+
+  const totalAmount = cartItems.reduce((sum, item) => sum + item.price, 0);
+
+  const handlePayment = () => {
+    setIsProcessing(true);
+
+    setTimeout(() => {
+      setIsProcessing(false);
+      setShowSuccess(true);
+      setCartItems([]);
+
+      setTimeout(() => {
+        setShowSuccess(false);
+      }, 3000);
+    }, 2000);
+  };
+
+  if (showSuccess) {
     return (
-        <Layout>
-            <Container>
-                <Header>
-                    <Title>עגלת קניות</Title>
-                    <Subtitle>סרוק מוצרים והוסף לעגלה</Subtitle>
-                </Header>
-
-                <ScanSection>
-                    <ScanButton onClick={simulateScan}>
-                        <span className="material-symbols-outlined">qr_code_scanner</span>
-                        סרוק מוצר
-                    </ScanButton>
-                    <p style={{ marginTop: theme.spacing.md, color: theme.colors.textMuted, fontSize: theme.typography.fontSize.sm }}>
-                        סרוק את קוד ה-QR על התג או הנח מוצרים באמבט
-                    </p>
-                </ScanSection>
-
-                <CartSection>
-                    <CartTitle>
-                        <span className="material-symbols-outlined">shopping_cart</span>
-                        המוצרים שלך ({cartItems.length})
-                    </CartTitle>
-
-                    {cartItems.length === 0 ? (
-                        <EmptyCart>
-                            <span className="material-symbols-outlined">shopping_cart</span>
-                            <p style={{ fontSize: theme.typography.fontSize.lg, fontWeight: 500 }}>העגלה ריקה</p>
-                            <p>סרוק מוצרים כדי להוסיף לעגלה</p>
-                        </EmptyCart>
-                    ) : (
-                        <>
-                            {cartItems.map(item => (
-                                <CartItem key={item.id}>
-                                    <ItemInfo>
-                                        <ItemName>{item.name}</ItemName>
-                                        <ItemMeta>{item.category}</ItemMeta>
-                                    </ItemInfo>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing.md }}>
-                                        <ItemPrice>{item.price.toFixed(2)} ש"ח</ItemPrice>
-                                        <RemoveButton onClick={() => removeItem(item.id)}>
-                                            <span className="material-symbols-outlined">close</span>
-                                        </RemoveButton>
-                                    </div>
-                                </CartItem>
-                            ))}
-
-                            <TotalSection>
-                                <TotalLabel>סה"כ לתשלום:</TotalLabel>
-                                <TotalAmount>{totalAmount.toFixed(2)} ש"ח</TotalAmount>
-                            </TotalSection>
-
-                            <PayButton
-                                onClick={handlePayment}
-                                disabled={isProcessing}
-                            >
-                                <span className="material-symbols-outlined">
-                                    {isProcessing ? 'autorenew' : 'credit_card'}
-                                </span>
-                                {isProcessing ? 'מעבד תשלום...' : 'לתשלום'}
-                            </PayButton>
-                        </>
-                    )}
-                </CartSection>
-            </Container>
-        </Layout>
+      <SuccessOverlay>
+        <span className="material-symbols-outlined">check_circle</span>
+        <h1>התשלום הושלם!</h1>
+        <p>תודה על הקנייה</p>
+      </SuccessOverlay>
     );
+  }
+
+  return (
+    <Layout>
+      <Container>
+        <Header>
+          <Title>עגלת קניות</Title>
+          <Subtitle>סרוק מוצרים והוסף לעגלה</Subtitle>
+        </Header>
+
+        <ScanSection>
+          <ScanButton onClick={simulateScan}>
+            <span className="material-symbols-outlined">qr_code_scanner</span>
+            סרוק מוצר
+          </ScanButton>
+          <p style={{ marginTop: theme.spacing.md, color: theme.colors.textMuted, fontSize: theme.typography.fontSize.sm }}>
+            סרוק את קוד ה-QR על התג או הנח מוצרים באמבט
+          </p>
+        </ScanSection>
+
+        <CartSection>
+          <CartTitle>
+            <span className="material-symbols-outlined">shopping_cart</span>
+            המוצרים שלך ({cartItems.length})
+          </CartTitle>
+
+          {cartItems.length === 0 ? (
+            <EmptyCart>
+              <span className="material-symbols-outlined">shopping_cart</span>
+              <p style={{ fontSize: theme.typography.fontSize.lg, fontWeight: 500 }}>העגלה ריקה</p>
+              <p>סרוק מוצרים כדי להוסיף לעגלה</p>
+            </EmptyCart>
+          ) : (
+            <>
+              {cartItems.map(item => (
+                <CartItem key={item.id}>
+                  <ItemInfo>
+                    <ItemName>{item.name}</ItemName>
+                    <ItemMeta>{item.category}</ItemMeta>
+                  </ItemInfo>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing.md }}>
+                    <ItemPrice>{item.price.toFixed(2)} ש&quot;ח</ItemPrice>
+                    <RemoveButton onClick={() => removeItem(item.id)}>
+                      <span className="material-symbols-outlined">close</span>
+                    </RemoveButton>
+                  </div>
+                </CartItem>
+              ))}
+
+              <TotalSection>
+                <TotalLabel>סה&quot;כ לתשלום:</TotalLabel>
+                <TotalAmount>{totalAmount.toFixed(2)} ש&quot;ח</TotalAmount>
+              </TotalSection>
+
+              <PayButton
+                onClick={handlePayment}
+                disabled={isProcessing}
+              >
+                <span className="material-symbols-outlined">
+                  {isProcessing ? 'autorenew' : 'credit_card'}
+                </span>
+                {isProcessing ? 'מעבד תשלום...' : 'לתשלום'}
+              </PayButton>
+            </>
+          )}
+        </CartSection>
+      </Container>
+    </Layout>
+  );
 }

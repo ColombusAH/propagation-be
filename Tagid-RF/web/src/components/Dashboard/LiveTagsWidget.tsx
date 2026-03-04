@@ -214,7 +214,7 @@ export function LiveTagsWidget() {
         }
       })
       .catch(err => console.error('Failed to fetch recent tags:', err));
-  }, []);
+  }, [token]);
 
   return (
     <WidgetContainer>
@@ -228,7 +228,7 @@ export function LiveTagsWidget() {
       <StatsRow>
         <StatItem>
           <StatValue>{stats.total}</StatValue>
-          <StatLabel>סה"כ סריקות</StatLabel>
+          <StatLabel>סה&quot;כ סריקות</StatLabel>
         </StatItem>
         <StatItem>
           <StatValue>{stats.unique}</StatValue>

@@ -4,11 +4,27 @@ import { theme } from '@/styles/theme';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTranslation } from '@/hooks/useTranslation';
 
-interface SidebarContainerProps {
-  $isRTL: boolean;
+interface SidebarProps {
+  isOpen?: boolean;
+  onClose?: () => void;
 }
 
-const SidebarContainer = styled.aside<SidebarContainerProps>`
+const Overlay = styled.div<{ $isOpen: boolean }>`
+  display: none;
+  
+  @media (max-width: ${theme.breakpoints.mobile}) {
+    display: ${props => props.$isOpen ? 'block' : 'none'};
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 99;
+  }
+`;
+
+const SidebarContainer = styled.aside<{ $isRTL: boolean; $isOpen?: boolean }>`
   width: 200px;
   min-width: 200px;
   height: calc(100vh - 56px);
@@ -22,9 +38,17 @@ const SidebarContainer = styled.aside<SidebarContainerProps>`
   top: 56px;
   overflow-y: auto;
   box-shadow: ${theme.shadows.sm};
+  z-index: 100;
+  transition: transform ${theme.transitions.base};
 
   @media (max-width: ${theme.breakpoints.mobile}) {
-    display: none;
+    position: fixed;
+    top: 56px;
+    height: calc(100vh - 56px);
+    transform: ${props => props.$isOpen
+    ? 'translateX(0)'
+    : (props.$isRTL ? 'translateX(100%)' : 'translateX(-100%)')};
+    display: flex; // Force display flex even on mobile, visibility controlled by transform
   }
 `;
 
@@ -114,7 +138,7 @@ const MaterialIcon = ({ name }: { name: string }) => (
   <span className="material-symbols-outlined">{name}</span>
 );
 
-export function Sidebar() {
+export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const { userRole } = useAuth();
   const { t, isRTL } = useTranslation();
 
@@ -127,108 +151,122 @@ export function Sidebar() {
   const isStaff = isSuperAdmin || isNetworkAdmin || isStoreManager || isSeller;
   const canManageStore = isSuperAdmin || isNetworkAdmin || isStoreManager;
 
+  const handleNavClick = () => {
+    if (window.innerWidth <= 768 && onClose) {
+      onClose();
+    }
+  };
+
   return (
-    <SidebarContainer $isRTL={isRTL}>
-      <Logo>
-        <LogoIcon>
-          <MaterialIcon name="sensors" />
-        </LogoIcon>
-        <LogoText>{t('app.name')}</LogoText>
-      </Logo>
+    <>
+      <Overlay $isOpen={!!isOpen} onClick={onClose} />
+      <SidebarContainer $isRTL={isRTL} $isOpen={isOpen}>
+        <Logo>
+          <LogoIcon>
+            <MaterialIcon name="sensors" />
+          </LogoIcon>
+          <LogoText>{t('app.name')}</LogoText>
+        </Logo>
 
-      <Section>
-        <SectionTitle>{t('nav.main')}</SectionTitle>
-        {isStaff && (
-          <NavItem to="/dashboard">
-            <MaterialIcon name="space_dashboard" />
-            {t('nav.dashboard')}
-          </NavItem>
-        )}
-        <NavItem to="/catalog">
-          <MaterialIcon name="storefront" />
-          {t('nav.catalog')}
-        </NavItem>
-      </Section>
-
-      {(isSeller || !isStaff) && (
         <Section>
-          <SectionTitle>{t('nav.shopping')}</SectionTitle>
-          <NavItem to="/customer-cart">
-            <MaterialIcon name="shopping_cart" />
-            {t('nav.cart')}
-          </NavItem>
-          <NavItem to="/scan">
-            <MaterialIcon name="qr_code_scanner" />
-            {t('nav.scan')}
-          </NavItem>
-          <NavItem to="/orders">
-            <MaterialIcon name="package_2" />
-            {t('nav.orders')}
+          <SectionTitle>{t('nav.main')}</SectionTitle>
+          {isStaff && (
+            <NavItem to="/dashboard" onClick={handleNavClick}>
+              <MaterialIcon name="space_dashboard" />
+              {t('nav.dashboard')}
+            </NavItem>
+          )}
+          <NavItem to="/catalog" onClick={handleNavClick}>
+            <MaterialIcon name="storefront" />
+            {t('nav.catalog')}
           </NavItem>
         </Section>
-      )}
 
-      {canManageStore && (
+        {(isSeller || !isStaff) && (
+          <Section>
+            <SectionTitle>{t('nav.shopping')}</SectionTitle>
+            <NavItem to="/customer-cart" onClick={handleNavClick}>
+              <MaterialIcon name="qr_code_scanner" />
+              {t('nav.scan')} / {t('nav.cart')}
+            </NavItem>
+            <NavItem to="/orders" onClick={handleNavClick}>
+              <MaterialIcon name="package_2" />
+              {t('nav.orders')}
+            </NavItem>
+          </Section>
+        )}
+
+        {canManageStore && (
+          <Section>
+            <SectionTitle>{t('nav.tagManagement')}</SectionTitle>
+            <NavItem to="/tag-scanner" onClick={handleNavClick}>
+              <MaterialIcon name="contactless" />
+              {t('nav.tagScanner')}
+            </NavItem>
+            <NavItem to="/tag-linking" onClick={handleNavClick}>
+              <MaterialIcon name="link" />
+              {t('nav.tagLinking')}
+            </NavItem>
+            {isAdmin && (
+              <NavItem to="/stores" onClick={handleNavClick}>
+                <MaterialIcon name="store" />
+                {t('nav.branches')}
+              </NavItem>
+            )}
+          </Section>
+        )}
+
+        {canManageStore && (
+          <Section>
+            <SectionTitle>{t('nav.operations')}</SectionTitle>
+            <NavItem to="/bath-setup" onClick={handleNavClick}>
+              <MaterialIcon name="shopping_basket" />
+              {t('nav.bathSetup')}
+            </NavItem>
+            <NavItem to="/exit-gate" onClick={handleNavClick}>
+              <MaterialIcon name="door_sensor" />
+              {t('nav.exitGate')}
+            </NavItem>
+            <NavItem to="/transactions" onClick={handleNavClick}>
+              <MaterialIcon name="receipt_long" />
+              {t('nav.transactions')}
+            </NavItem>
+
+          </Section>
+        )}
+
+        <Spacer />
+
         <Section>
-          <SectionTitle>{t('nav.tagManagement')}</SectionTitle>
-          <NavItem to="/tag-scanner">
-            <MaterialIcon name="contactless" />
-            {t('nav.tagScanner')}
-          </NavItem>
-          <NavItem to="/tag-linking">
-            <MaterialIcon name="link" />
-            {t('nav.tagLinking')}
+          <SectionTitle>{t('nav.settings')}</SectionTitle>
+          {(isSuperAdmin || isNetworkAdmin) && (
+            <>
+              <NavItem to="/readers" onClick={handleNavClick}>
+                <MaterialIcon name="sensors" />
+                ניהול קוראים
+              </NavItem>
+              <NavItem to="/reader-settings" onClick={handleNavClick}>
+                <MaterialIcon name="router" />
+                {t('nav.readers')}
+              </NavItem>
+              <NavItem to="/technician-wizard" onClick={handleNavClick}>
+                <MaterialIcon name="engineering" />
+                אשף טכנאים
+              </NavItem>
+            </>
+          )}
+          <NavItem to="/settings" onClick={handleNavClick}>
+            <MaterialIcon name="tune" />
+            {t('nav.general')}
           </NavItem>
           {isAdmin && (
-            <NavItem to="/stores">
-              <MaterialIcon name="store" />
-              {t('nav.branches')}
+            <NavItem to="/users" onClick={handleNavClick}>
+              <MaterialIcon name="group" />
+              {t('nav.users')}
             </NavItem>
           )}
         </Section>
-      )}
-
-      {canManageStore && (
-        <Section>
-          <SectionTitle>{t('nav.operations')}</SectionTitle>
-          <NavItem to="/bath-setup">
-            <MaterialIcon name="shopping_basket" />
-            {t('nav.bathSetup')}
-          </NavItem>
-          <NavItem to="/exit-gate">
-            <MaterialIcon name="door_sensor" />
-            {t('nav.exitGate')}
-          </NavItem>
-          <NavItem to="/transactions">
-            <MaterialIcon name="receipt_long" />
-            {t('nav.transactions')}
-          </NavItem>
-          <NavItem to="/qr-generator">
-            <MaterialIcon name="qr_code" />
-            {t('nav.qrGenerator')}
-          </NavItem>
-        </Section>
-      )}
-
-      <Spacer />
-
-      <Section>
-        <SectionTitle>{t('nav.settings')}</SectionTitle>
-        <NavItem to="/reader-settings">
-          <MaterialIcon name="router" />
-          {t('nav.readers')}
-        </NavItem>
-        <NavItem to="/settings">
-          <MaterialIcon name="tune" />
-          {t('nav.general')}
-        </NavItem>
-        {isAdmin && (
-          <NavItem to="/users">
-            <MaterialIcon name="group" />
-            {t('nav.users')}
-          </NavItem>
-        )}
-      </Section>
-    </SidebarContainer>
+      </SidebarContainer>
+    </>
   );
 }

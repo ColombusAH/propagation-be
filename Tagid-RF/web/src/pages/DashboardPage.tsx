@@ -104,6 +104,11 @@ const QuickActionsGrid = styled.div`
   @media (max-width: 900px) {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
 `;
 
 const QuickActionCard = styled.button<{ $color: string }>`
@@ -122,6 +127,10 @@ const QuickActionCard = styled.button<{ $color: string }>`
     border-color: ${props => props.$color};
     box-shadow: 0 4px 12px rgba(0,0,0,0.05);
     transform: translateY(-2px);
+  }
+
+  @media (max-width: 600px) {
+    padding: 1rem;
   }
 `;
 
@@ -163,6 +172,11 @@ const StatsGrid = styled.div`
   
   @media (max-width: 900px) {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
   }
 `;
 
@@ -376,12 +390,23 @@ export function DashboardPage() {
   const { userRole, token, logout } = useAuth();
   const navigate = useNavigate();
 
-  const [readerStatus, setReaderStatus] = useState({
-    is_connected: false,
-    is_scanning: false,
-    reader_ip: '',
-    reader_port: 0,
-  });
+  interface ReaderData {
+    id: string;
+    name: string;
+    ip_address: string;
+    location: string | null;
+    type: string;
+  }
+
+  interface ReaderStatusData {
+    is_connected: boolean;
+    is_scanning: boolean;
+    reader_ip: string;
+    reader_port: number;
+  }
+
+  const [readersList, setReadersList] = useState<ReaderData[]>([]);
+  const [readerStatuses, setReaderStatuses] = useState<Record<string, ReaderStatusData>>({});
 
   const [stats] = useState({
     revenue: 0,
@@ -413,15 +438,16 @@ export function DashboardPage() {
 
     const fetchStatus = async () => {
       try {
-        const response = await fetch('/api/v1/rfid-scan/status', {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        });
+        const [readersRes, statusRes] = await Promise.all([
+          fetch('/api/v1/readers', { headers: { 'Authorization': `Bearer ${token}` } }),
+          fetch('/api/v1/rfid-scan/statuses', { headers: { 'Authorization': `Bearer ${token}` } })
+        ]);
 
-        if (response.ok) {
-          const data = await response.json();
-          setReaderStatus(data);
+        if (readersRes.ok && statusRes.ok) {
+          const readersData = await readersRes.json();
+          const statusesData = await statusRes.json();
+          setReadersList(readersData);
+          setReaderStatuses(statusesData);
         }
       } catch {
         // Silently fail to avoid console clutter in dashboard
@@ -433,18 +459,23 @@ export function DashboardPage() {
     return () => clearInterval(interval);
   }, [token, userRole]);
 
-  const handleStartScan = async () => {
+  const handleStartScan = async (readerId: string, currentScanState: boolean) => {
+    const endpoint = currentScanState ? 'stop' : 'start';
     try {
-      await fetch('/api/v1/rfid-scan/start', {
+      await fetch(`/api/v1/rfid-scan/${endpoint}?reader_id=${readerId}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
       });
-      setReaderStatus(prev => ({ ...prev, is_scanning: true }));
+      // Optimistic update
+      setReaderStatuses(prev => ({
+        ...prev,
+        [readerId]: { ...(prev[readerId] || {}), is_scanning: !currentScanState }
+      }));
     } catch {
-      console.error('Failed to start scan');
+      console.error(`Failed to ${endpoint} scan`);
     }
   };
 
@@ -463,7 +494,7 @@ export function DashboardPage() {
       desc: 'עוצמה, רשת, ממסרים',
       color: colors.secondary,
       onClick: () => navigate('/reader-settings'),
-      roles: ['SUPER_ADMIN', 'NETWORK_MANAGER', 'NETWORK_ADMIN']
+      roles: ['SUPER_ADMIN']
     },
     {
       icon: 'analytics',
@@ -577,46 +608,51 @@ export function DashboardPage() {
           </Card>
 
           {/* Reader Status - Hide for Customers */}
-          {userRole !== 'CUSTOMER' && (
-            <ReaderCard>
-              <ReaderHeader>
-                <ReaderTitle>
-                  <span className="material-symbols-outlined" style={{ fontSize: 20, marginLeft: 8 }}>sensors</span>
-                  קורא RFID
-                </ReaderTitle>
-                <StatusIndicator $active={readerStatus.is_connected}>
-                  <StatusDot $active={readerStatus.is_connected} />
-                  {readerStatus.is_connected ? 'מחובר' : 'לא מחובר'}
-                </StatusIndicator>
-              </ReaderHeader>
+          {userRole !== 'CUSTOMER' && readersList.map(reader => {
+            const status = readerStatuses[reader.id] || { is_connected: false, is_scanning: false, reader_ip: reader.ip_address, reader_port: 0 };
+            return (
+              <ReaderCard key={reader.id}>
+                <ReaderHeader>
+                  <ReaderTitle>
+                    <span className="material-symbols-outlined" style={{ fontSize: 20, marginLeft: 8 }}>sensors</span>
+                    {reader.name} <span style={{ fontSize: 12, opacity: 0.7 }}>({reader.type})</span>
+                  </ReaderTitle>
+                  <StatusIndicator $active={status.is_connected}>
+                    <StatusDot $active={status.is_connected} />
+                    {status.is_connected ? 'מחובר' : 'לא מחובר'}
+                  </StatusIndicator>
+                </ReaderHeader>
 
-              <ReaderInfo>
-                <InfoItem>
-                  <InfoLabel>כתובת IP</InfoLabel>
-                  <InfoValue>{readerStatus.reader_ip}</InfoValue>
-                </InfoItem>
-                <InfoItem>
-                  <InfoLabel>פורט</InfoLabel>
-                  <InfoValue>{readerStatus.reader_port}</InfoValue>
-                </InfoItem>
-              </ReaderInfo>
+                <ReaderInfo>
+                  <InfoItem>
+                    <InfoLabel>כתובת IP</InfoLabel>
+                    <InfoValue>{reader.ip_address}</InfoValue>
+                  </InfoItem>
+                  <InfoItem>
+                    <InfoLabel>מיקום</InfoLabel>
+                    <InfoValue>{reader.location || 'לא צוין'}</InfoValue>
+                  </InfoItem>
+                </ReaderInfo>
 
-              <ReaderButton $variant="primary" onClick={handleStartScan}>
-                <span className="material-symbols-outlined" style={{ fontSize: 18, marginLeft: 8, verticalAlign: 'middle' }}>
-                  {readerStatus.is_connected
-                    ? (readerStatus.is_scanning ? 'stop' : 'play_arrow')
-                    : 'power'}
-                </span>
-                {readerStatus.is_connected
-                  ? (readerStatus.is_scanning ? 'עצור סריקה' : 'התחל סריקה')
-                  : 'התחבר לקורא'}
-              </ReaderButton>
-              <ReaderButton onClick={() => navigate('/reader-settings')}>
-                <span className="material-symbols-outlined" style={{ fontSize: 18, marginLeft: 8, verticalAlign: 'middle' }}>settings</span>
-                הגדרות מתקדמות
-              </ReaderButton>
-            </ReaderCard>
-          )}
+                <ReaderButton $variant="primary" onClick={() => handleStartScan(reader.id, status.is_scanning)}>
+                  <span className="material-symbols-outlined" style={{ fontSize: 18, marginLeft: 8, verticalAlign: 'middle' }}>
+                    {status.is_connected
+                      ? (status.is_scanning ? 'stop' : 'play_arrow')
+                      : 'power'}
+                  </span>
+                  {status.is_connected
+                    ? (status.is_scanning ? 'עצור סריקה' : 'התחל סריקה')
+                    : 'התחבר לקורא'}
+                </ReaderButton>
+                {userRole === 'SUPER_ADMIN' && (
+                  <ReaderButton onClick={() => navigate('/reader-settings')}>
+                    <span className="material-symbols-outlined" style={{ fontSize: 18, marginLeft: 8, verticalAlign: 'middle' }}>settings</span>
+                    הגדרות מתקדמות
+                  </ReaderButton>
+                )}
+              </ReaderCard>
+            );
+          })}
         </ContentGrid>
 
         {/* Live Tags Widget - Staff Only */}

@@ -1,3 +1,4 @@
+import React from 'react';
 import styled from 'styled-components';
 import { useStore } from '@/store';
 import { theme } from '@/styles/theme';
@@ -62,31 +63,31 @@ const Flag = styled.span`
 `;
 
 export function LanguageSwitch() {
-    const locale = useStore((state) => state.locale);
-    const currency = useStore((state) => state.currency);
-    const toggleLocale = useStore((state) => state.toggleLocale);
-    const setCurrency = useStore((state) => state.setCurrency);
+  const locale = useStore((state) => state.locale);
+  const currency = useStore((state) => state.currency);
+  const toggleLocale = useStore((state) => state.toggleLocale);
+  const setCurrency = useStore((state) => state.setCurrency);
 
-    const handleCurrencyChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        setCurrency(e.target.value as Currency);
-    };
+  const handleCurrencyChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setCurrency(e.target.value as Currency);
+  };
 
-    return (
-        <Container>
-            <ToggleButton onClick={toggleLocale} aria-label="Toggle language">
-                <Flag>{locale === 'he' ? '🇮🇱' : '🇬🇧'}</Flag>
-                <span>{locale === 'he' ? 'עב' : 'EN'}</span>
-            </ToggleButton>
+  return (
+    <Container>
+      <ToggleButton onClick={toggleLocale} aria-label="Toggle language">
+        <Flag>{locale === 'he' ? '🇮🇱' : '🇬🇧'}</Flag>
+        <span>{locale === 'he' ? 'עב' : 'EN'}</span>
+      </ToggleButton>
 
-            <CurrencySelect
-                value={currency}
-                onChange={handleCurrencyChange}
-                aria-label="Select currency"
-            >
-                <option value="ILS">₪</option>
-                <option value="USD">$</option>
-                <option value="EUR">€</option>
-            </CurrencySelect>
-        </Container>
-    );
+      <CurrencySelect
+        value={currency}
+        onChange={handleCurrencyChange}
+        aria-label="Select currency"
+      >
+        <option value="ILS">₪</option>
+        <option value="USD">$</option>
+        <option value="EUR">€</option>
+      </CurrencySelect>
+    </Container>
+  );
 }

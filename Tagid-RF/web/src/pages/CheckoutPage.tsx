@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
 import { Layout } from '@/components/Layout';
@@ -156,9 +156,9 @@ const Button = styled.button<{ variant?: 'primary' | 'secondary' }>`
 
   &:hover {
     background-color: ${(props) =>
-      props.variant === 'secondary' ? theme.colors.surfaceHover : theme.colors.primaryDark};
+    props.variant === 'secondary' ? theme.colors.surfaceHover : theme.colors.primaryDark};
     border-color: ${(props) =>
-      props.variant === 'secondary' ? theme.colors.borderDark : theme.colors.primaryDark};
+    props.variant === 'secondary' ? theme.colors.borderDark : theme.colors.primaryDark};
   }
 
   &:disabled {
@@ -227,7 +227,7 @@ export function CheckoutPage() {
         qty: item.qty,
         priceInCents: getProductById(item.productId)?.priceInCents || 0
       }));
-      
+
       const customer = {
         name: formData.name,
         email: formData.email,
@@ -330,7 +330,7 @@ export function CheckoutPage() {
               ))}
 
               <OrderTotal>
-                <span>סה"כ לתשלום</span>
+                <span>סה&quot;כ לתשלום</span>
                 <span>{formatCurrency(total)}</span>
               </OrderTotal>
             </OrderSummary>

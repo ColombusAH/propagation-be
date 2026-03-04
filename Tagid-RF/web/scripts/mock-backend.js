@@ -1,3 +1,4 @@
+/* eslint-disable no-undef */
 /* Lightweight mock backend for E2E: serves HTTP 200 for any path on port 8000
    and a simple WebSocket echo server at ws://localhost:5001/ws/rfid
 */
@@ -37,7 +38,7 @@ wss.on('connection', (ws) => {
     try {
       const parsed = JSON.parse(msg.toString());
       ws.send(JSON.stringify({ echo: parsed }));
-    } catch (e) {
+    } catch {
       ws.send(JSON.stringify({ echo: msg.toString() }));
     }
   });

@@ -1,10 +1,25 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import styled from 'styled-components';
 import { QRCodeSVG } from 'qrcode.react';
 import { Layout } from '@/components/Layout';
 import { useAuth } from '@/contexts/AuthContext';
 import { useWebSocket } from '@/hooks/useWebSocket';
 import { theme } from '@/styles/theme';
+
+const Select = styled.select`
+  width: 100%;
+  padding: ${theme.spacing.md};
+  border: 2px solid ${theme.colors.border};
+  border-radius: ${theme.borderRadius.lg};
+  font-size: ${theme.typography.fontSize.base};
+  margin-bottom: ${theme.spacing.md};
+  background-color: white;
+
+  &:focus {
+    outline: none;
+    border-color: ${theme.colors.primary};
+  }
+`;
 
 const Container = styled.div`
   padding: ${theme.spacing.xl};
@@ -17,29 +32,25 @@ const Container = styled.div`
 
 const Header = styled.div`
   margin-bottom: ${theme.spacing.xl};
-  background: linear-gradient(135deg, ${theme.colors.primary} 0%, ${theme.colors.primaryDark} 100%);
+  background: ${theme.colors.surface};
   padding: ${theme.spacing.xl};
   border-radius: ${theme.borderRadius.xl};
-  box-shadow: ${theme.shadows.lg};
-  border-right: 10px solid ${theme.colors.primaryDark};
-  color: white;
+  box-shadow: ${theme.shadows.sm};
+  border: 1px solid ${theme.colors.border};
   animation: ${theme.animations.slideUp};
-
-  h1, p {
-    color: white;
-  }
 `;
 
 const Title = styled.h1`
   font-size: ${theme.typography.fontSize['3xl']};
   font-weight: ${theme.typography.fontWeight.bold};
+  color: ${theme.colors.text};
   margin: 0;
   line-height: 1.2;
 `;
 
 const Subtitle = styled.p`
+  color: ${theme.colors.textSecondary};
   margin: ${theme.spacing.sm} 0 0 0;
-  opacity: 0.9;
 `;
 
 const Grid = styled.div`
@@ -295,20 +306,24 @@ export function TagScannerPage() {
   const { userRole, token } = useAuth();
   const [scannedTags, setScannedTags] = useState<ScannedTag[]>([]);
   const [selectedTag, setSelectedTag] = useState<ScannedTag | null>(null);
+  const [selectedTagQR, setSelectedTagQR] = useState('');
   const [isScanning, setIsScanning] = useState(false);
   const [manualEpc, setManualEpc] = useState('');
   const [wsConnected, setWsConnected] = useState(false);
+  const [readers, setReaders] = useState<{ id: string, name: string }[]>([]);
+  const [selectedReader, setSelectedReader] = useState<string>('');
   const printRef = useRef<HTMLDivElement>(null);
 
   // WebSocket for real-time tag updates
   const { status } = useWebSocket({
     url: '/ws/rfid',
     autoConnect: true,
-    onMessage: (msg) => {
+    onMessage: (unknownMsg: unknown) => {
       // Only process tags if we are actively scanning
       if (!isScanning) return;
+      const msg = unknownMsg as { type?: string; data?: { epc: string } };
 
-      if (msg.type === 'tag_scanned') {
+      if (msg.type === 'tag_scanned' && msg.data) {
         const tagData = msg.data;
         // Add tag if not already present
         setScannedTags(prev => {
@@ -333,25 +348,50 @@ export function TagScannerPage() {
 
   // Sync state with backend on mount
   useEffect(() => {
-    const fetchStatus = async () => {
+    const fetchInitialData = async () => {
       if (!token) return;
       try {
-        const response = await fetch('/api/v1/rfid-scan/status', {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
+        const readersRes = await fetch('/api/v1/readers', {
+          headers: { 'Authorization': `Bearer ${token}` }
         });
-        if (response.ok) {
-          const data = await response.json();
-          setIsScanning(data.is_scanning);
+        if (readersRes.ok) {
+          const readersData = await readersRes.json();
+          setReaders(readersData);
+          if (readersData.length > 0) {
+            setSelectedReader(readersData[0].id);
+          }
         }
+
+        // Use first reader id if available, though status is now reader-specific.
+        // We'll skip fetching global status or just try the first reader if we had it, but actually
+        // we should fetch status after we select a reader. For now we will rely on ws updates or manual clicks.
       } catch (error) {
-        console.error('Error fetching scanner status:', error);
+        console.error('Error fetching scanner initial data:', error);
       }
     };
 
-    fetchStatus();
+    fetchInitialData();
   }, [token]);
+
+  const stopScanning = useCallback(async () => {
+    if (!token || !selectedReader) return;
+    try {
+      const response = await fetch(`/api/v1/rfid-scan/stop?reader_id=${selectedReader}`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      if (response.ok) {
+        setIsScanning(false);
+      } else {
+        console.error('Failed to stop scanning');
+      }
+    } catch (error) {
+      console.error('Error stopping scan:', error);
+    }
+  }, [token, selectedReader]);
 
   // Clean up scanning on unmount
   useEffect(() => {
@@ -360,7 +400,21 @@ export function TagScannerPage() {
         stopScanning();
       }
     };
-  }, [isScanning]);
+  }, [isScanning, stopScanning]);
+
+  const generateEncryptedQR = (epc: string): string => {
+    const timestamp = Date.now();
+    const encoded = btoa(`${epc}:${timestamp}`);
+    return `TAGID-${encoded}`;
+  };
+
+  useEffect(() => {
+    if (selectedTag) {
+      setSelectedTagQR(generateEncryptedQR(selectedTag.epc));
+    } else {
+      setSelectedTagQR('');
+    }
+  }, [selectedTag]);
 
   const isManager = userRole && ['SUPER_ADMIN', 'NETWORK_MANAGER', 'NETWORK_ADMIN', 'STORE_MANAGER'].includes(userRole);
 
@@ -377,16 +431,13 @@ export function TagScannerPage() {
     );
   }
 
-  const generateEncryptedQR = (epc: string): string => {
-    const timestamp = Date.now();
-    const encoded = btoa(`${epc}:${timestamp}`);
-    return `TAGID-${encoded}`;
-  };
-
   const startScanning = async () => {
-    if (!token) return;
+    if (!token || !selectedReader) {
+      alert('יש לבחור קורא תחילה');
+      return;
+    }
     try {
-      const response = await fetch('/api/v1/rfid-scan/start', {
+      const response = await fetch(`/api/v1/rfid-scan/start?reader_id=${selectedReader}`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -402,26 +453,6 @@ export function TagScannerPage() {
     } catch (error) {
       console.error('Error starting scan:', error);
       alert('שגיאת תקשורת עם הסורק');
-    }
-  };
-
-  const stopScanning = async () => {
-    if (!token) return;
-    try {
-      const response = await fetch('/api/v1/rfid-scan/stop', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-      if (response.ok) {
-        setIsScanning(false);
-      } else {
-        console.error('Failed to stop scanning');
-      }
-    } catch (error) {
-      console.error('Error stopping scan:', error);
     }
   };
 
@@ -577,7 +608,19 @@ export function TagScannerPage() {
               )}
             </div>
 
-            <ScanButton onClick={toggleScan} disabled={!wsConnected && !isScanning}>
+            {readers.length > 0 ? (
+              <Select value={selectedReader} onChange={e => setSelectedReader(e.target.value)} disabled={isScanning}>
+                {readers.map(r => (
+                  <option key={r.id} value={r.id}>{r.name}</option>
+                ))}
+              </Select>
+            ) : (
+              <p style={{ color: theme.colors.error, fontSize: theme.typography.fontSize.sm, marginBottom: theme.spacing.md }}>
+                לא נמצאו קוראים פעילים במערכת.
+              </p>
+            )}
+
+            <ScanButton onClick={toggleScan} disabled={(!wsConnected && !isScanning) || !selectedReader}>
               <span className="material-symbols-outlined">
                 {isScanning ? 'stop_circle' : 'sensors'}
               </span>
@@ -608,7 +651,7 @@ export function TagScannerPage() {
                 <EmptyState>
                   <span className="material-symbols-outlined">nfc</span>
                   <p>לא נסרקו תגים עדיין</p>
-                  <p style={{ fontSize: theme.typography.fontSize.sm }}>לחץ על "התחל סריקה" או הזן EPC ידנית</p>
+                  <p style={{ fontSize: theme.typography.fontSize.sm }}>לחץ על &quot;התחל סריקה&quot; או הזן EPC ידנית</p>
                 </EmptyState>
               ) : (
                 scannedTags.map(tag => (
@@ -676,7 +719,7 @@ export function TagScannerPage() {
               <QRSection ref={printRef}>
                 <QRContainer>
                   <QRCodeSVG
-                    value={generateEncryptedQR(selectedTag.epc)}
+                    value={selectedTagQR}
                     size={200}
                     level="H"
                     includeMargin

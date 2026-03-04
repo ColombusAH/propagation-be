@@ -202,6 +202,7 @@ interface Transaction {
   status: 'completed' | 'pending' | 'failed';
   items: number;
   paymentMethod: string;
+  creatorRole: 'NETWORK_ADMIN' | 'STORE_MANAGER' | 'SELLER';
 }
 
 /**
@@ -218,10 +219,67 @@ export function TransactionsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [providerFilter, setProviderFilter] = useState('all');
+  const [creatorFilter, setCreatorFilter] = useState('all');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
 
-  const [transactions] = useState<Transaction[]>([]);
+  const [transactions] = useState<Transaction[]>([
+    {
+      id: 'TRX-789012',
+      date: '2026-02-16',
+      time: '14:30',
+      customer: 'ישראל ישראלי',
+      amount: 450.00,
+      status: 'completed',
+      items: 3,
+      paymentMethod: 'Credit Card',
+      creatorRole: 'STORE_MANAGER'
+    },
+    {
+      id: 'TRX-789013',
+      date: '2026-02-16',
+      time: '15:15',
+      customer: 'שרה כהן',
+      amount: 120.50,
+      status: 'completed',
+      items: 1,
+      paymentMethod: 'Cash',
+      creatorRole: 'SELLER'
+    },
+    {
+      id: 'TRX-789014',
+      date: '2026-02-15',
+      time: '09:45',
+      customer: 'מערכת אוטומטית',
+      amount: 1250.00,
+      status: 'pending',
+      items: 10,
+      paymentMethod: 'Bank Transfer',
+      creatorRole: 'NETWORK_ADMIN'
+    },
+    {
+      id: 'TRX-789015',
+      date: '2026-02-14',
+      time: '11:20',
+      customer: 'יוסי לוי',
+      amount: 89.90,
+      status: 'failed',
+      items: 2,
+      paymentMethod: 'Credit Card',
+      creatorRole: 'STORE_MANAGER'
+    },
+    {
+      id: 'TRX-789016',
+      date: '2026-02-14',
+      time: '16:00',
+      customer: 'בדיקת מערכת',
+      amount: 0.10,
+      status: 'completed',
+      items: 1,
+      paymentMethod: 'Test',
+      creatorRole: 'NETWORK_ADMIN'
+    }
+  ]);
 
   const getRolePermissions = () => {
     switch (userRole) {
@@ -245,6 +303,7 @@ export function TransactionsPage() {
       !txn.customer.includes(searchTerm)) return false;
     if (statusFilter !== 'all' && txn.status !== statusFilter) return false;
     if (providerFilter !== 'all' && txn.paymentMethod !== providerFilter) return false;
+    if (creatorFilter !== 'all' && txn.creatorRole !== creatorFilter) return false;
     if (dateFrom && txn.date < dateFrom) return false;
     if (dateTo && txn.date > dateTo) return false;
     return true;
@@ -284,7 +343,7 @@ export function TransactionsPage() {
               borderTop: `4px solid ${theme.colors.primary}`
             }}>
               <div style={{ fontSize: '0.85rem', color: '#64748b', marginBottom: '0.5rem' }}>
-                סה"כ הכנסות
+                סה&quot;כ הכנסות
               </div>
               <div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#1e293b' }}>
                 ₪{transactions.reduce((sum, t) => t.status === 'completed' ? sum + t.amount : sum, 0).toLocaleString()}
@@ -389,6 +448,16 @@ export function TransactionsPage() {
             </FilterGroup>
 
             <FilterGroup>
+              <Label>נוצר על ידי</Label>
+              <Select value={creatorFilter} onChange={(e) => setCreatorFilter(e.target.value)}>
+                <option value="all">הכל (תפקיד)</option>
+                <option value="NETWORK_ADMIN">מנהל רשת</option>
+                <option value="STORE_MANAGER">מנהל חנות</option>
+                <option value="SELLER">מוכר</option>
+              </Select>
+            </FilterGroup>
+
+            <FilterGroup>
               <Label>מתאריך</Label>
               <Input
                 type="date"
@@ -414,6 +483,7 @@ export function TransactionsPage() {
                 setSearchTerm('');
                 setStatusFilter('all');
                 setProviderFilter('all');
+                setCreatorFilter('all');
                 setDateFrom('');
                 setDateTo('');
               }}>
@@ -433,6 +503,7 @@ export function TransactionsPage() {
                 <Th>לקוח</Th>
                 <Th>פריטים</Th>
                 <Th>אמצעי תשלום</Th>
+                <Th>נוצר ע&quot;י</Th>
                 <Th>סכום</Th>
                 <Th>סטטוס</Th>
               </Tr>
@@ -446,6 +517,11 @@ export function TransactionsPage() {
                   <Td>{txn.customer}</Td>
                   <Td>{txn.items}</Td>
                   <Td>{txn.paymentMethod}</Td>
+                  <Td>
+                    {txn.creatorRole === 'NETWORK_ADMIN' ? 'מנהל רשת' :
+                      txn.creatorRole === 'STORE_MANAGER' ? 'מנהל חנות' :
+                        txn.creatorRole === 'SELLER' ? 'מוכר' : '-'}
+                  </Td>
                   <Td>
                     <Amount $type="income">₪{txn.amount.toLocaleString()}</Amount>
                   </Td>

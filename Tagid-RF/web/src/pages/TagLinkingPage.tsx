@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import styled from 'styled-components';
 import { QRCodeSVG } from 'qrcode.react';
 import { Layout } from '@/components/Layout';
@@ -514,18 +514,6 @@ export function TagLinkingPage() {
 
   const isManager = userRole && ['SUPER_ADMIN', 'NETWORK_ADMIN', 'STORE_MANAGER'].includes(userRole);
 
-  if (!isManager) {
-    return (
-      <Layout>
-        <Container>
-          <Card>
-            <CardTitle>אין גישה</CardTitle>
-            <p>עמוד זה זמין רק למנהלים</p>
-          </Card>
-        </Container>
-      </Layout>
-    );
-  }
 
   const handleFileUpload = (file: File) => {
     const reader = new FileReader();
@@ -768,7 +756,7 @@ export function TagLinkingPage() {
         const data = await response.json();
         console.log('[TagLinkingPage] Fetched tags data:', data);
         // Map API response to UnlinkedTag format
-        const formattedTags = data.map((t: any) => ({
+        const formattedTags = data.map((t: { epc: string, scannedAt?: string }) => ({
           id: t.epc, // Use EPC as ID 
           epc: t.epc,
           scannedAt: new Date(t.scannedAt || Date.now())
@@ -787,9 +775,11 @@ export function TagLinkingPage() {
   }, [fetchAvailableTags]);
 
   // WebSocket for real-time updates
-  const handleWebSocketMessage = useCallback((data: any) => {
-    // console.log('[TagLinkingPage] WS Message:', data.type);
-    if (data.type === 'tag_scanned') {
+  const handleWebSocketMessage = useCallback((msg: unknown) => {
+    // console.log('[TagLinkingPage] WS Message:', msg);
+    const data = msg as { type: string, data: { epc: string, timestamp?: number, product_sku?: string, product_name?: string } };
+
+    if (data?.type === 'tag_scanned') {
       const tagData = data.data;
       // Only add if NOT already linked (no product info)
       if (!tagData.product_sku && !tagData.product_name) {
@@ -813,6 +803,19 @@ export function TagLinkingPage() {
     url: '/ws/rfid',
     onMessage: handleWebSocketMessage
   });
+
+  if (!isManager) {
+    return (
+      <Layout>
+        <Container>
+          <Card>
+            <CardTitle>אין גישה</CardTitle>
+            <p>עמוד זה זמין רק למנהלים</p>
+          </Card>
+        </Container>
+      </Layout>
+    );
+  }
 
 
   const handleDownloadTemplate = (format: 'csv' | 'json') => {
@@ -935,7 +938,7 @@ export function TagLinkingPage() {
                   />
                 </FormGroup>
                 <FormGroup>
-                  <Label>מחיר (ש"ח)</Label>
+                  <Label>מחיר (ש&quot;ח)</Label>
                   <Input
                     type="number"
                     placeholder="0.00"
@@ -958,7 +961,7 @@ export function TagLinkingPage() {
                   </Select>
                 </FormGroup>
                 <FormGroup>
-                  <Label>מק"ט (אופציונלי)</Label>
+                  <Label>מק&quot;ט (אופציונלי)</Label>
                   <Input
                     type="text"
                     placeholder="SKU-12345"
@@ -991,7 +994,7 @@ export function TagLinkingPage() {
                       <ProductInfo>
                         <ProductName>{product.name}</ProductName>
                         <ProductMeta>
-                          {product.price.toFixed(2)} ש"ח | {product.category || 'ללא קטגוריה'}
+                          {product.price.toFixed(2)} ש&quot;ח | {product.category || 'ללא קטגוריה'}
                         </ProductMeta>
                       </ProductInfo>
                       {selectedProduct?.id === product.id && (
@@ -1047,7 +1050,7 @@ export function TagLinkingPage() {
                 <EmptyState>
                   <span className="material-symbols-outlined">label_off</span>
                   <p>אין תגים זמינים</p>
-                  <p style={{ fontSize: theme.typography.fontSize.sm }}>סרוק תגים או לחץ "סמלץ תגים"</p>
+                  <p style={{ fontSize: theme.typography.fontSize.sm }}>סרוק תגים או לחץ &quot;סמלץ תגים&quot;</p>
                 </EmptyState>
               ) : (
                 availableTags.map(tag => (
@@ -1115,7 +1118,7 @@ export function TagLinkingPage() {
                     <ProductItem key={id}>
                       <ProductInfo>
                         <ProductName>{product.name}</ProductName>
-                        <ProductMeta>{product.category} | {product.price.toFixed(2)} ש"ח</ProductMeta>
+                        <ProductMeta>{product.category} | {product.price.toFixed(2)} ש&quot;ח</ProductMeta>
                       </ProductInfo>
                       <Badge>{count} תגים</Badge>
                     </ProductItem>

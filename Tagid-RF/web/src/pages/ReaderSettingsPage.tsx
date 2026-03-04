@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import styled from 'styled-components';
 import { Layout } from '@/components/Layout';
 import { theme } from '@/styles/theme';
@@ -36,6 +36,10 @@ const Container = styled.div`
   margin: 0 auto;
   background: #f8fafc;
   min-height: 100vh;
+
+  @media (max-width: 768px) {
+    padding: 1rem;
+  }
 `;
 
 const Header = styled.div`
@@ -65,7 +69,7 @@ const StatusBadge = styled.span<{ active: boolean }>`
 
 const Grid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 1.25rem;
   
   @media (max-width: 768px) {
@@ -267,7 +271,7 @@ export default function ReaderSettingsPage() {
         'Authorization': `Bearer ${token}`,
     };
 
-    const fetchStatus = async () => {
+    const fetchStatus = useCallback(async () => {
         try {
             const response = await fetch('/api/v1/rfid-scan/status', {
                 headers: {
@@ -278,14 +282,15 @@ export default function ReaderSettingsPage() {
                 const data = await response.json();
                 setStatus(data);
             }
-        } catch (error) {
-            console.error('Failed to fetch status:', error);
+        } catch {
+            console.error('Failed to fetch status');
         }
-    };
+    }, [token]);
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchStatus();
-    }, [token]);
+    }, [fetchStatus]);
 
     const showMessage = (type: 'success' | 'error', text: string) => {
         setMessage({ type, text });
@@ -306,7 +311,7 @@ export default function ReaderSettingsPage() {
                 const err = await response.json();
                 showMessage('error', err.detail || 'שגיאה בחיבור');
             }
-        } catch (error) {
+        } catch {
             showMessage('error', 'שגיאת רשת');
         }
         setLoading(false);
@@ -323,7 +328,7 @@ export default function ReaderSettingsPage() {
                 showMessage('success', '🔌 התנתק מהקורא');
                 fetchStatus();
             }
-        } catch (error) {
+        } catch {
             showMessage('error', 'שגיאת רשת');
         }
         setLoading(false);
@@ -343,7 +348,7 @@ export default function ReaderSettingsPage() {
                 const err = await response.json();
                 showMessage('error', err.detail || 'שגיאה');
             }
-        } catch (error) {
+        } catch {
             showMessage('error', 'שגיאת רשת');
         }
         setLoading(false);
@@ -361,7 +366,7 @@ export default function ReaderSettingsPage() {
                 else setRelay2(close);
                 showMessage('success', `🔔 ממסר ${relayNum} ${close ? 'הופעל' : 'כובה'}`);
             }
-        } catch (error) {
+        } catch {
             showMessage('error', 'שגיאת רשת');
         }
     };
@@ -380,7 +385,7 @@ export default function ReaderSettingsPage() {
                 const err = await response.json();
                 showMessage('error', err.detail || 'שגיאה');
             }
-        } catch (error) {
+        } catch {
             showMessage('error', 'שגיאת רשת');
         }
         setLoading(false);
@@ -396,7 +401,7 @@ export default function ReaderSettingsPage() {
             if (response.ok) {
                 showMessage('success', `📶 סף RSSI הוגדר ל-${rssiThreshold}`);
             }
-        } catch (error) {
+        } catch {
             showMessage('error', 'שגיאת רשת');
         }
     };
@@ -415,7 +420,7 @@ export default function ReaderSettingsPage() {
             if (response.ok) {
                 showMessage('success', '🚪 הגדרות שער נשמרו');
             }
-        } catch (error) {
+        } catch {
             showMessage('error', 'שגיאת רשת');
         }
     };
@@ -433,7 +438,7 @@ export default function ReaderSettingsPage() {
                 const err = await response.json();
                 showMessage('error', err.detail || 'שגיאה');
             }
-        } catch (error) {
+        } catch {
             showMessage('error', 'שגיאת רשת');
         }
         setLoading(false);
