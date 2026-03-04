@@ -232,12 +232,14 @@ async def client(async_client):
 @pytest_asyncio.fixture()
 async def async_client() -> AsyncGenerator:
     """Async test client for FastAPI."""
-    from app.api import deps
+    from app.db import dependencies as db_deps
+    from app.api import deps  # Keep for compatibility with other overrides if any
 
     # Override get_db to yield our mock instance directly
     async def mock_get_db():
         yield mock_prisma_instance
 
+    app.dependency_overrides[db_deps.get_db] = mock_get_db
     app.dependency_overrides[deps.get_db] = mock_get_db
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
