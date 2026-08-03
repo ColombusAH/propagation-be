@@ -1,42 +1,72 @@
-# Shifty
+# TAGID-RF
 
-Shifty is a comprehensive shift management application.
+[![Backend CI](https://github.com/ColombusAH/propagation-be/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/ColombusAH/propagation-be/actions/workflows/backend-ci.yml)
+[![Frontend CI](https://github.com/ColombusAH/propagation-be/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/ColombusAH/propagation-be/actions/workflows/frontend-ci.yml)
 
-## Project Structure
+RFID/UHF platform for retail. One tag per product drives four capabilities:
 
-- `be/` - Backend service (FastAPI + Prisma + PostgreSQL)
-- `fe/` - Frontend service (coming soon)
+| Capability | What it does |
+|---|---|
+| **Theft prevention** | Fixed readers scan continuously; the exit gate flags any tag not marked paid |
+| **Tag ↔ product linking** | Encode, print and bind a tag to a SKU in one pass, at the store or the production line |
+| **In-store sales** | Customer scans QR or drops items in a *bath* reader, pays in-app, tags flip to paid |
+| **Inventory & BI** | Continuous stock counts, shrinkage reports, per-store and per-network analytics |
 
-## Railway Deployment
+See [Tagid-RF/DESIGN.md](Tagid-RF/DESIGN.md) for the system and screen architecture, and
+[Tagid-RF/UX-UI.md](Tagid-RF/UX-UI.md) for the UX flows and design system.
 
-This project is configured for deployment on Railway. The main configuration files are:
+## Repository layout
 
-- `railway.toml` - Railway configuration
-- `Dockerfile` - Docker build for Railway deployment
+```
+Tagid-RF/
+├── be/        FastAPI + Prisma/PostgreSQL backend, RFID reader drivers
+├── web/       React 18 + TypeScript + Vite operator & customer web app (RTL Hebrew)
+├── mobile/    React Native + Expo customer app
+└── docs/      Reader protocol notes, setup and troubleshooting guides
+```
 
-### How to Deploy
+Hardware: Chafon UHF readers (M100/M200/M300/M400, CF-H906) over TCP, USB-RS232 or cellular.
+Vendor SDKs and manuals live under [Tagid-RF/be/Files/](Tagid-RF/be/Files/).
 
-1. **Create a Railway Project**:
-   - Go to [Railway Dashboard](https://railway.app)
-   - Create a new project
-   - Add a PostgreSQL database service
+## Quick start
 
-2. **Deploy the Backend**:
-   - Connect your GitHub repository
-   - Railway will automatically:
-     - Build using the Dockerfile
-     - Configure environment variables
-     - Apply database migrations
+Backend — from `Tagid-RF/be/`:
 
-3. **Set Required Environment Variables**:
-   - `SECRET_KEY` - Must be set manually in Railway Dashboard
+```bash
+python -m venv .venv && source .venv/Scripts/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python scripts/db.py generate                            # Prisma client
+python scripts/db.py deploy                              # apply migrations
+uvicorn app.main:app --reload                            # http://localhost:8000, docs at /docs
+```
 
-### Local Development
+Web — from `Tagid-RF/web/`:
 
-For local development, see the README files in the respective directories:
+```bash
+npm install
+npm run dev            # http://localhost:5001, proxies /api and /ws to :8000
+npm test               # vitest
+npm run test:e2e       # Playwright
+```
 
-- Backend: [be/README.md](be/README.md)
+Mobile — from `Tagid-RF/mobile/`:
+
+```bash
+npm install
+npx expo start
+```
+
+Everything at once, from `Tagid-RF/`:
+
+```bash
+docker compose up -d   # Postgres + backend + web
+```
+
+## Deployment
+
+Railway, driven by `Tagid-RF/be/railway.toml` and the root `Procfile`. Set `SECRET_KEY` and
+`DATABASE_URL` in the Railway dashboard; see [RAILWAY-CONFIG.md](RAILWAY-CONFIG.md).
 
 ## License
 
-This project is proprietary and confidential. 
+Proprietary and confidential.
